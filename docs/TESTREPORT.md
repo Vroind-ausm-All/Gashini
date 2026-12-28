@@ -8,6 +8,22 @@ Vier Kategorien, streng getrennt: **automatisch getestet** · **manuell geprüft
 Kein Ergebnis in diesem Dokument ist geschätzt oder hochgerechnet. Lighthouse wurde **nicht** ausgeführt; die
 Leistungswerte unten stammen aus einer eigenen Labormessung und sind als solche gekennzeichnet.
 
+## 0. Neues Design „Loch in der Wand“ (28.12.2026, Zweig `claude/neues-design`)
+
+Gestaltung aller Seiten nach dem ausgewählten „Entwurf 1“; Funktionen, Adressen, Titel und Beschreibungen unverändert.
+Lokal: statische Prüfungen 19/19, Formular-Backend 30/30, Browser-Tests **51/51** (axe WCAG 2.2 AA ohne schwere oder
+kritische Funde). Die Browser-Suite lief in drei Teilen nebeneinander, je in einer eigenen Kopie des Projekts.
+
+| Geprüft | Gefunden und behoben |
+|---|---|
+| alle 15 Seiten bei 320, 390, 720, 820, 1000 und 1440 px, H1 zusätzlich an 17 Breiten bis 2560 px | „Ein Ansprechpartner.“ und „Hausmeisterservice“ brachen um – Schriftgrößen an die längste Zeile gebunden; Kartennamen mit gelber Kontur außerhalb der Scheibe – ohne Kontur |
+| 200 % Textgröße bei 375 px, alle Seiten (die Suite prüft drei) | Startseite 105 px und „Einsatzgebiet“ 44 px Überlauf (lange Wörter, Ortssuche) – behoben |
+| neue Tests | Fallauswahl per Maus und Tastatur, Übernahme in das Kurzformular ohne Überschreiben eigener Texte, Kurzformular mit Fehlern und mit Versand, Foto hinter dem Loch folgt der Maus, Fallauswahl ohne JavaScript |
+| angepasste Tests | Wandaufbau und Videoplatz „fuge-licht“ liegen nicht mehr auf der Startseite: Prüfungen zeigen auf Trockenbau bzw. Reparatur, Kartenneigung auf „Einsatzgebiet“. Beim Absenden ohne JavaScript wartet der Test das weiche Scrollen ab; ohne Pause scheiterte der Klick auch mit der alten Fassung |
+
+Nicht neu gemessen: Die Labormessung in Abschnitt 2 stammt vom vorigen Design. Formularversand wurde nur mit Ablage in Dateien
+geprüft, nicht gegen ein echtes Postfach.
+
 ## 1. Automatisch getestet
 
 Alle Tests liegen im Repository und laufen in GitHub Actions bei jedem Push (`.github/workflows/vorschau.yml`).

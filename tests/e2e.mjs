@@ -190,7 +190,7 @@ try {
     await p.fill('#f-ort', '71679 Asperg, Hinterhaus');
     const aenderbar = await p.inputValue('#f-ort');
     pruefe('Einsatzgebiet: Ort wählen hebt ihn hervor und zeigt „Projekt in … anfragen“; PLZ nur auf Wunsch, mehrdeutige zur Auswahl; Landkreis bietet seine Orte und eine Anfrage ohne PLZ; im Formular stehen Ort und PLZ und bleiben änderbar',
-      ort.titel === 'Kornwestheim' && ort.cta === 'Projekt in Kornwestheim anfragen →' && /ort=Kornwestheim/.test(ort.href) && !/plz=/.test(ort.href) && ort.gewaehlt.join() === 'Kornwestheim'
+      ort.titel === 'Kornwestheim' && ort.cta === 'Projekt in Kornwestheim anfragen' && /ort=Kornwestheim/.test(ort.href) && !/plz=/.test(ort.href) && ort.gewaehlt.join() === 'Kornwestheim'
       && /plz=70806/.test(ortPlz.href) && mehrdeutig.plz.join() === '71332,71334,71336' && !/plz=/.test(mehrdeutig.href)
       && kreis.titel === 'Landkreis Ludwigsburg' && kreis.orte === 14 && imKreis === 14 && /kreis=Landkreis/.test(kreis.href) && !/plz=/.test(kreis.href)
       && ausKreis.titel === 'Asperg' && formular.pfad.endsWith('/kontakt/') && formular.ort === '71679 Asperg' && formular.hinweis && aenderbar === '71679 Asperg, Hinterhaus' && !fehlerJs.length,
@@ -293,7 +293,14 @@ try {
       const nachher = await tf();
       await p.waitForTimeout(1200);
       const r = { bewegt: nachher !== vorher, ruht: (await tf()) === nachher, textRuhig: (await h1()) === h1vorher };
-      await p.goto(haupt.basis, { waitUntil: 'networkidle' });
+      // Startseite: Das Foto hinter dem Loch in der Wand gleitet gegen die Maus
+      await p.goto(haupt.basis, { waitUntil: 'networkidle' }); await p.waitForTimeout(1200);
+      const lochBild = () => p.evaluate(() => getComputedStyle(document.querySelector('.loch [data-tiefe-bild]')).transform + (document.querySelector('.loch [data-tiefe-bild]').getAttribute('transform') || ''));
+      const lochVorher = await lochBild();
+      for (let i = 0; i <= 8; i++) { await p.mouse.move(150 + i * 140, 150 + i * 40); await p.waitForTimeout(30); }
+      await p.waitForTimeout(1200);
+      r.lochBewegt = (await lochBild()) !== lochVorher;
+      await p.goto(haupt.basis + 'einsatzgebiet/', { waitUntil: 'networkidle' });
       const karte = p.locator('.leistungskarte').first();
       await karte.scrollIntoViewIfNeeded(); await p.waitForTimeout(1200);
       const kb = await karte.boundingBox();
@@ -307,7 +314,7 @@ try {
     };
     const normal = await messung('no-preference'), ruhig = await messung('reduce');
     pruefe('Tiefe: Lichtflächen und Linien folgen der Maus und kommen dann zur Ruhe, Überschriften und Kartentitel bewegen sich nicht, keine Ebene auf der Kontaktseite; bei „Bewegung reduzieren“ bewegt sich nichts',
-      normal.bewegt && normal.ruht && normal.textRuhig && normal.karteGeneigt && normal.titelRuhig && normal.kontaktOhne
+      normal.bewegt && normal.ruht && normal.lochBewegt && !ruhig.lochBewegt && normal.textRuhig && normal.karteGeneigt && normal.titelRuhig && normal.kontaktOhne
       && !ruhig.bewegt && !ruhig.karteGeneigt && ruhig.textRuhig, { normal, ruhig });
   }
 
@@ -548,7 +555,7 @@ try {
 
   // ---------------------------------------------------------------- Bewegtbild über einem Symbolbild
   // Noch liegen keine Clips im Repository. Damit die ausgelieferte site.js/site.css trotzdem geprüft wird, erzeugt
-  // der Test einen kurzen WebM-Clip (Canvas + MediaRecorder) und fügt ihn beim Ausliefern der Startseite ein. Der
+  // der Test einen kurzen WebM-Clip (Canvas + MediaRecorder) und fügt ihn beim Ausliefern der Seite „Reparatur“ ein. Der
   // Browser läuft ohne WebGL, damit die 3D-Szene den Software-Renderer der Testumgebung nicht auslastet.
   {
     const werkstatt = await browser.newPage();
@@ -575,14 +582,14 @@ try {
       const ctx = await bv.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: art === 'reduziert' ? 'reduce' : 'no-preference' });
       const p = await ctx.newPage();
       await p.route('**/assets/videos/testclip.webm', r => r.fulfill({ status: 200, contentType: 'video/webm', body: clip }));
-      await p.route(u => u.pathname === '/', async r => {
+      await p.route(u => u.pathname === '/leistungen/reparatur-und-instandhaltung/', async r => {
         const antwort = await r.fetch();
-        // Testclip in das Bildband „Auch kleine Aufträge“ (erstes Bildband der Startseite) setzen
+        // Testclip in das Bildband „Fuge im Streiflicht“ (erstes Bildband der Seite) setzen
         const html = (await antwort.text()).replace(/(<div class="bildband-flaeche"[^>]*><img [^>]*><span class="bild-marke"[^>]*>Symbolbild<\/span>)/,
           '$1<video class="bewegtbild" muted loop playsinline preload="none" aria-hidden="true" data-bewegtbild><source src="/assets/videos/testclip.webm" type="video/webm"></video>');
         await r.fulfill({ response: antwort, body: html });
       });
-      await p.goto(haupt.basis, { waitUntil: 'networkidle' });
+      await p.goto(haupt.basis + 'leistungen/reparatur-und-instandhaltung/', { waitUntil: 'networkidle' });
       const v = p.locator('video[data-bewegtbild]');
       const r = { geladenVorher: await v.evaluate(el => el.readyState) };
       await v.scrollIntoViewIfNeeded();
@@ -647,6 +654,54 @@ try {
     await p.close();
   }
 
+  // ---------------------------------------------------------------- Startseite: Fallauswahl und Kurzformular
+  {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    await p.goto(haupt.basis, { waitUntil: 'networkidle' });
+    const offen = () => p.evaluate(() => [...document.querySelectorAll('.anliegen details')].map((d, i) => d.open ? i : -1).filter(i => i >= 0).join());
+    const summary = i => p.locator('.anliegen summary').nth(i);
+    const start = await offen();
+    await summary(1).click(); await p.waitForTimeout(100); const zweiter = await offen();
+    await summary(1).click(); await p.waitForTimeout(100); const nochmal = await offen();
+    await summary(3).focus(); await p.keyboard.press('Enter'); await p.waitForTimeout(100); const tastatur = await offen();
+    const daneben = await p.evaluate(() => { const d = document.querySelectorAll('.anliegen details')[3]; return d.querySelector('.anliegen-tafel').getBoundingClientRect().left > d.querySelector('summary').getBoundingClientRect().right; });
+    await p.setViewportSize({ width: 390, height: 844 });
+    await summary(3).click(); await p.waitForTimeout(100); const mobilZu = await offen();
+    await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(200); const wiederEiner = await offen();
+    pruefe('Startseite, Fallauswahl: immer nur ein Fall offen (Maus und Tastatur), am Desktop steht er neben der Liste und bleibt offen, auf dem Handy lässt er sich schließen',
+      start === '0' && zweiter === '1' && nochmal === '1' && tastatur === '3' && daneben && mobilZu === '' && wiederEiner === '0', { start, zweiter, nochmal, tastatur, daneben, mobilZu, wiederEiner });
+
+    const stand = () => p.evaluate(() => ({ leistung: document.querySelector('input[name=leistung]:checked').value, text: document.getElementById('f-nachricht').value,
+      fokus: document.activeElement.id, oben: Math.round(document.getElementById('anfrage').getBoundingClientRect().top), pfad: location.pathname }));
+    await summary(1).click(); await p.locator('.anliegen details[open] a[data-uebernehmen]').click(); await p.waitForTimeout(1200);
+    const a = await stand();
+    await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(300);
+    await summary(0).click(); await p.locator('.anliegen details[open] a[data-uebernehmen]').click(); await p.waitForTimeout(600);
+    const b = await stand();
+    await p.fill('#f-nachricht', 'Mein eigener Text zum Vorhaben.');
+    await summary(2).click(); await p.locator('.anliegen details[open] a[data-uebernehmen]').click(); await p.waitForTimeout(600);
+    const c = await stand();
+    pruefe('Startseite: „Dafür anfragen“ übernimmt Leistung und Satz in das Formular derselben Seite, eigener Text bleibt erhalten',
+      a.leistung === 'Hausmeisterservice' && a.text.startsWith('Die Wohnung steht') && a.fokus === 'f-nachricht' && a.pfad === '/' && a.oben >= -5 && a.oben < 200
+      && b.leistung === 'Reparatur & Instandhaltung' && b.text.startsWith('Da ist ein Loch')
+      && c.leistung === 'Trockenbau & Innenausbau' && c.text === 'Mein eigener Text zum Vorhaben.', { a, b, c });
+
+    await p.fill('#f-nachricht', '');
+    await p.click('#anfrage button[type=submit]');
+    const leer = await p.evaluate(() => ({ fokus: document.activeElement.id, name: document.getElementById('f-name').getAttribute('aria-invalid'), kontakt: document.getElementById('f-email-fehler').textContent }));
+    await p.fill('#f-nachricht', 'Eine Wand soll ein Zimmer teilen, etwa vier Meter lang.');
+    await p.fill('#f-name', 'Kurt Kurzform'); await p.fill('#f-telefon', '0123 456789'); await p.fill('#f-ort', '70563');
+    await p.waitForTimeout(3200);
+    const bekannt = new Set(post(POST));
+    await Promise.all([p.waitForURL(/\/kontakt\/danke\/\?ref=/, { timeout: 15000 }), p.click('#anfrage button[type=submit]')]);
+    const neu = post(POST).filter(f => !bekannt.has(f));
+    const mail = neu.length ? readFileSync(join(POST, neu[0]), 'utf8') : '';
+    pruefe('Startseite, Kurzformular: Fehler in der Reihenfolge des Formulars, danach Danke-Seite und genau eine Nachricht mit allen Angaben',
+      leer.fokus === 'f-nachricht' && leer.name === 'true' && /E-Mail-Adresse oder eine Telefonnummer/.test(leer.kontakt)
+      && neu.length === 1 && /Kurt Kurzform/.test(mail) && /70563/.test(mail) && /Trockenbau/.test(mail), { leer, neu: neu.length, laenge: mail.length });
+    await p.close();
+  }
+
   // ---------------------------------------------------------------- Formular: Serverfehler
   {
     const p = await browser.newPage({ viewport: { width: 1024, height: 900 } });
@@ -671,15 +726,22 @@ try {
     await p.goto(haupt.basis, { waitUntil: 'networkidle' });
     const h1 = await p.isVisible('h1');
     const navLink = await p.locator('#hauptnav a').first().isVisible();
-    const zeichnung = await p.isVisible('.wandaufbau-rueckfall svg');
     const inhalte = await p.evaluate(() => [...document.querySelectorAll('[data-zeigen]')].every(e => getComputedStyle(e).opacity === '1'));
-    pruefe('Ohne JavaScript: Inhalt, Navigation und Wandaufbau-Zeichnung sichtbar', h1 && navLink && zeichnung && inhalte, { h1, navLink, zeichnung, inhalte });
+    // Fallauswahl: natives <details>, der Knopf führt mit Vorauswahl zur Kontaktseite
+    await p.locator('.anliegen summary').nth(2).click();
+    const fall = await p.evaluate(() => { const d = document.querySelectorAll('.anliegen details')[2]; return d.open && d.querySelector('a[data-uebernehmen]').getAttribute('href'); });
+    await p.goto(haupt.basis + 'leistungen/trockenbau/', { waitUntil: 'networkidle' });
+    const zeichnung = await p.isVisible('.wandaufbau-rueckfall svg');
+    pruefe('Ohne JavaScript: Inhalt, Navigation, Fallauswahl der Startseite und Wandaufbau-Zeichnung nutzbar',
+      h1 && navLink && zeichnung && inhalte && /kontakt\/\?leistung=trockenbau&anliegen=.+#anfrage$/.test(fall || ''), { h1, navLink, zeichnung, inhalte, fall });
     await p.goto(haupt.basis + 'kontakt/', { waitUntil: 'networkidle' });
     const vorher = post(POST).length;
     await p.fill('#f-name', 'Ohne Skript');
     await p.fill('#f-telefon', '0123 456789');
     await p.selectOption('#f-leistung', 'Hausmeisterservice');
     await p.fill('#f-nachricht', 'Regelmäßige Objektkontrolle für ein Mehrfamilienhaus.');
+    // weiches Scrollen zum Feld ausklingen lassen – ohne JavaScript erkennt Playwright sonst nie einen ruhenden Knopf
+    await p.waitForTimeout(1500);
     await Promise.all([p.waitForURL(/kontakt\/danke\//), p.click('button[type=submit]')]);
     pruefe('Ohne JavaScript: Formular wird serverseitig angenommen und leitet zur Danke-Seite', post(POST).length - vorher === 1 && p.url().includes('ref='), p.url());
     await ctx.close();
@@ -742,7 +804,7 @@ try {
   {
     const b2 = await chromium.launch({ ...STARTOPTIONEN, args: ['--disable-webgl', '--disable-3d-apis'] });
     const p = await b2.newPage({ viewport: { width: 390, height: 844 } });
-    await p.goto(haupt.basis, { waitUntil: 'networkidle' });
+    await p.goto(haupt.basis + 'leistungen/trockenbau/', { waitUntil: 'networkidle' });
     await p.evaluate(() => document.querySelector('#wandaufbau').scrollIntoView());
     await p.waitForTimeout(1500);
     const rueckfall = await p.isVisible('.wandaufbau-rueckfall svg');

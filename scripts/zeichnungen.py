@@ -6,7 +6,7 @@ Linien 1 px (non-scaling), Flächen in Papiertönen, genau ein Ziegelrot-Akzent 
 Zeichnung, Beschriftung über nummerierte Marken mit HTML-Legende (lesbar auf jedem
 Bildschirm). Elemente mit data-linie werden von bewegung.js nachgezeichnet.
 """
-import math, re
+import math, re, random
 
 def _f(v):
     return ("%.1f" % v).rstrip("0").rstrip(".")
@@ -363,3 +363,67 @@ def einsatzkarte(daten, ziel=None, entfernung=None, geprueft=None, mitte_ziel=No
                 "Schematische Karte. Ringe markieren 10, 20 und %d Kilometer Luftlinie ab %s-Mitte. Punkte zeigen %d Städte und "
                 "Gemeinden im Umkreis, beschriftet sind die größeren. Die vollständige Liste steht unter der Karte."
                 % (radius, m["name"], anzahl), "".join(t), "zg--karte", "ek")
+
+def loch(bild, beschreibung):
+    """Bühne der Startseite: ein Loch in der gelben Wand. Papierkante, Gipskante und Durchblick sind gezackte Ringe,
+    dazu Risse und Krümel auf dem Boden. Fester Zufallswert – die Zeichnung ist bei jedem Lauf gleich."""
+    z = random.Random(11)
+    n, cx, cy = 54, 360, 300
+    form = [1 + .10 * math.sin(2 * k * math.tau / n + .6) + .06 * math.sin(3 * k * math.tau / n + 2) for k in range(n)]
+    def ring(r, zacken):
+        p = []
+        for k in range(n):
+            w = k * math.tau / n
+            q = r * form[k] * (1 + z.uniform(-zacken, zacken))
+            p.append("%.0f %.0f" % (cx + q * math.cos(w), cy + q * .86 * math.sin(w)))
+        return "M" + "L".join(p) + "Z"
+    papier, gips, innen = ring(292, .035), ring(268, .03), ring(246, .035)
+    def riss(w, schritte):
+        x, y = cx + 285 * math.cos(w), cy + 285 * .86 * math.sin(w)
+        d = "M%.0f %.0f" % (x, y)
+        for _ in range(schritte):
+            w += z.uniform(-.5, .5); l = z.uniform(18, 34)
+            x += l * math.cos(w); y += l * math.sin(w)
+            d += "L%.0f %.0f" % (x, y)
+        return d
+    risse = "".join(riss(w, k) for w, k in [(-2.55, 4), (-.62, 3), (.5, 3), (2.75, 4)])
+    kruemel = []
+    for _ in range(26):
+        x = min(z.gauss(270, 85), 350); g = z.uniform(5, 17); y = 648 - g * .55 + z.uniform(-3, 5)
+        ecken = " ".join("%.0f,%.0f" % (x + g * math.cos(a + z.uniform(-.3, .3)), y + g * .6 * math.sin(a + z.uniform(-.3, .3)))
+                         for a in [i * math.tau / 6 for i in range(6)])
+        kruemel.append('<polygon class="lo-k%d" points="%s"/>' % (z.randrange(4), ecken))
+    return ('<svg viewBox="34 34 652 626" role="img" aria-label="%s" xmlns="http://www.w3.org/2000/svg">'
+            '<defs><clipPath id="loch-innen"><path d="%s"/></clipPath></defs>'
+            '<path class="lo-riss" d="%s"/><path class="lo-schatten" d="%s" transform="translate(7 9)"/>'
+            '<path class="lo-papier" d="%s"/><path class="lo-gips" d="%s"/>'
+            '<g clip-path="url(#loch-innen)"><rect class="lo-grund" width="720" height="660"/>'
+            '<g data-tiefe-bild="-0.8"><image href="%s" x="-196" y="-12" width="930" height="620" preserveAspectRatio="xMidYMid slice"/></g>'
+            '<path class="lo-kante" d="%s" transform="translate(7 9)"/></g><g class="lo-kruemel">%s</g></svg>'
+            % (beschreibung, innen, risse, papier, papier, gips, bild, innen, "".join(kruemel)))
+
+def einsatzkreis(daten):
+    """Kleine Übersicht für die Startseite: gelbe Scheibe (30 km), Ringe bei 10 und 20 km, alle Orte als Punkte.
+    Beschriftet sind nur die größeren Orte; die bedienbare Karte steht auf der Seite „Einsatzgebiet“."""
+    m, k = daten["mittelpunkt"], 9
+    kx = 111.32 * math.cos(math.radians(m["breite"]))
+    gross = {"Ludwigsburg", "Esslingen am Neckar", "Esslingen", "Böblingen", "Sindelfingen", "Leonberg", "Waiblingen", "Filderstadt",
+             "Nürtingen", "Schorndorf", "Bietigheim-Bissingen", "Kirchheim unter Teck", "Marbach am Neckar"}
+    fein = {"Schorndorf"}   # auf dem Handy zu eng neben „Stuttgart“
+    punkte, namen, anzahl = [], [], 0
+    for kreis in daten["kreise"]:
+        for o in kreis["orte"]:
+            anzahl += 1
+            x, y = (o["laenge"] - m["laenge"]) * kx * k, -(o["breite"] - m["breite"]) * 110.57 * k
+            beschriftet = o["name"] in gross and o.get("karte")
+            punkte.append('<circle cx="%.0f" cy="%.0f" r="%s"/>' % (x, y, "6" if beschriftet else "3.5"))
+            if not beschriftet: continue
+            dx, dy, anker = {"r": (12, 5, "start"), "l": (-12, 5, "end"), "o": (0, -13, "middle"), "u": (0, 24, "middle")}[o["karte"]]
+            if o["name"].startswith("Kirchheim"): dx, dy, anker = 11, 5, "start"
+            if o["name"] == "Schorndorf": dx, dy, anker = 8, 25, "end"
+            namen.append('<text%s x="%.0f" y="%.0f" text-anchor="%s">%s</text>'
+                         % (' class="ek-fein"' if o["name"] in fein else "", x + dx, y + dy, anker, o["name"].replace(" am Neckar", "").replace(" unter Teck", "")))
+    return ('<svg class="einsatzkreis" viewBox="-300 -290 600 580" role="img" aria-label="Karte: Kreis von %d Kilometern um %s mit %d '
+            'Städten und Gemeinden" xmlns="http://www.w3.org/2000/svg"><circle class="ek-scheibe" r="270"/><circle class="ek-kreis" r="180"/>'
+            '<circle class="ek-kreis" r="90"/><g class="ek-punkte">%s<circle r="13"/></g>%s<text class="ek-haupt" x="20" y="7">%s</text></svg>'
+            % (daten["radius_km"], m["name"], anzahl, "".join(punkte), "".join(namen), m["name"]))

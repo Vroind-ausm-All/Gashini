@@ -3,7 +3,8 @@
    Bewegung bleibt jeder Inhalt sichtbar und bedienbar. Siehe docs/CREATIVE-DIRECTION.md.
 
    Signature Motions:
-   1 Architectural Hero      – Zeilen und Wand per CSS (kritischer Pfad), Beschriftung per DrawSVG
+   1 Loch in der Wand        – Bühne der Startseite: Zeilen und Krümel per CSS (kritischer Pfad), das Foto im Loch
+                               folgt der Maus (Teil von 5)
    2 Wall Construction       – Three.js-Modell, auf großen Bildschirmen an den Scrollfortschritt gekoppelt
    3 Project Reveal          – Bildmasken entlang der Kante, Filter mit Flip
    4 Netzwerk-Geschichte     – das Schema der Netzwerk-Seite wächst mit dem Scrollen in fünf Stufen
@@ -11,7 +12,6 @@
 (function () {
   'use strict';
   var html = document.documentElement;
-  var start = (window.performance && performance.now()) || 0;
   var gsap = window.gsap;
   var ST = window.ScrollTrigger;
   var bewegt = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
@@ -30,26 +30,6 @@
   var mm = gsap.matchMedia();
 
   mm.add('(prefers-reduced-motion: no-preference)', function () {
-    // ---------- Architectural Hero: Beschriftung zeichnet sich nach dem Wandaufbau
-    var ueberlagerung = document.querySelector('.visual-ueberlagerung');
-    if (ueberlagerung && window.DrawSVGPlugin) {
-      var spaet = ((window.performance && performance.now()) || 0) - start > 1300;
-      if (!spaet) {
-        var gruppen = ueberlagerung.querySelectorAll('[data-beschriftung]');
-        var tl = gsap.timeline({ delay: Math.max(.2, 1.35 - start / 1000) });
-        tl.set(ueberlagerung, { opacity: 1 });
-        gruppen.forEach(function (g, i) {
-          var at = i * .12;
-          tl.from(g.querySelectorAll('.vl-punkt, .vl-ring'), { scale: 0, transformOrigin: '50% 50%', duration: .4 }, at)
-            .from(g.querySelector('.vl-linie'), { drawSVG: '0%', duration: .7, ease: 'power2.inOut' }, at + .1)
-            .from(g.querySelectorAll('.vl-nr, .vl-nr-text, .vl-text'), { autoAlpha: 0, duration: .5 }, at + .55);
-        });
-      }
-      var buehne = document.querySelector('.buehne');
-      gsap.to('.buehne-bild', { y: 48, ease: 'none', scrollTrigger: { trigger: buehne, start: 'top top', end: 'bottom top', scrub: true } });
-      gsap.to('.buehne-text', { y: -24, ease: 'none', scrollTrigger: { trigger: buehne, start: 'top top', end: 'bottom top', scrub: true } });
-    }
-
     // ---------- Überschriften: Zeilen aus der Maske (nur unterhalb des Seitenkopfs)
     if (window.SplitText) {
       document.querySelectorAll('main [data-zeilen]:not(h1)').forEach(function (el) {
@@ -208,8 +188,10 @@
 
     document.querySelectorAll('[data-tiefe]').forEach(function (tiefe) {
       var kopf = tiefe.parentElement;
-      var ebenen = Array.prototype.map.call(tiefe.querySelectorAll('[data-tiefe-ebene]'), function (el) {
-        return { f: parseFloat(el.getAttribute('data-tiefe-ebene')) || 0, x: folgen(el, 'x', 1.6), y: folgen(el, 'y', 1.6) };
+      // dazu das Foto hinter dem Loch in der Wand (Startseite): Es gleitet gegen die Maus, als läge es wirklich dahinter
+      var elemente = Array.prototype.slice.call(tiefe.querySelectorAll('[data-tiefe-ebene]')).concat(Array.prototype.slice.call(kopf.querySelectorAll('[data-tiefe-bild]')));
+      var ebenen = elemente.map(function (el) {
+        return { f: parseFloat(el.getAttribute('data-tiefe-ebene') || el.getAttribute('data-tiefe-bild')) || 0, x: folgen(el, 'x', 1.6), y: folgen(el, 'y', 1.6) };
       });
       var sichtbar = true;
       var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (e) { sichtbar = e[0].isIntersecting; }) : null;
@@ -226,7 +208,7 @@
         window.removeEventListener('pointermove', aufBewegung);
         document.documentElement.removeEventListener('pointerleave', zurueck);
         if (io) io.disconnect();
-        gsap.set(tiefe.querySelectorAll('[data-tiefe-ebene]'), { clearProps: 'transform' });
+        gsap.set(elemente, { clearProps: 'transform' });
       });
     });
 

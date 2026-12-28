@@ -1,10 +1,10 @@
 # Creative Direction – Gashini Dienstleistungen
 
-**Leitidee: „Vom Plan zur fertigen Fläche.“**
-Gashini arbeitet dort, wo aus einem Plan eine fertige, ruhige Oberfläche wird. Die Website erzählt genau
-das. Technische Linien, Maße und Schichten werden Schritt für Schritt zu Material und Raum. Der Stil ist
-*Quiet Industrial Luxury*: präzise wie eine Werkzeichnung, ruhig wie eine frisch gespachtelte Wand.
-Teuer wirkt sie durch Weglassen, nicht durch Effekte.
+**Leitidee: „Loch in der Wand“.** Seit 28.12.2026 (Auswahl des Betreibers: „Entwurf 1“); sie löst „Vom Plan zur fertigen
+Fläche“ ab. Die meisten Anfragen beginnen mit einer beschädigten Wand. Deshalb ist die Bühne eine gelbe Wand mit Sockelleiste
+und Boden – und einem Loch darin, durch das man die Arbeit sieht. Auf den Leistungsseiten ist dieselbe Wand am Rand
+aufgerissen und gibt das Foto frei. Alles andere bleibt schlicht: große fette Schrift, rechte Winkel, kräftige Linien.
+Der Besucher findet zuerst seinen Fall („Da ist ein Loch in der Wand“), nicht unsere Leistungsnamen.
 
 ---
 
@@ -15,30 +15,33 @@ Ziegelrot und die frühere Wortmarke sind abgelöst. Details und Kontrastwerte: 
 
 | Token | Wert | Rolle | Anteil (Richtwert) |
 |---|---|---|---|
-| `--c-kalk` | #F4F2ED | Grundfläche, „frische Wand“ (Kalkweiß) | ~60 % |
-| `--c-kalk-2` | #EBE8E1 | ruhige Wechselfläche, Bühne der Visualisierungen | ~12 % |
-| `--c-beton` | #E1DDD5 / Rauschen `--beton` | Bühne für Zeichnungen | ~8 % |
-| `--c-anthrazit` | #1E2124 | Text, Schaltflächen, dunkle Bühnen (Netzwerk, Fuß) | ~16 % |
+| `--c-weiss` | #FFFFFF | Grundfläche | ~50 % |
+| `--c-gelb` | #FFC93C | **die Wand**: Bühne, Seitenköpfe, Anfrageband, offener Fall, gewählter Zustand, Karte | ~20 % |
+| `--c-anthrazit` | #1E2124 | Text, Schaltflächen, Linien, dunkle Bänder (Leistungen, Netzwerk, Fuß) | ~20 % |
+| `--c-kalk` / `--c-kalk-2` | #F4F2ED / #EBE8E1 | ruhige Wechselfläche, Kästen, Bühne des Wandmodells | ~10 % |
+| `--c-gelb-tief` | #C48F08 | Risse, Schatten, Ringe und Linien auf Gelb – nie Text | – |
+| `--c-gips` | #D6D0C3 | Gipskante an Loch und Riss | – |
 | `--c-text-2` / `--c-text-3` | #4F5358 / #62666B | Sekundärtext, Bemaßung | – |
-| `--c-gelb` | #FFC93C | **Signal**: das Band – unter Schaltflächen, vor Labels, unter Nummern, aktive Seite, Flächen in Zeichnungen | ≤ 3 % |
 
 Regeln: Signalgelb ist auf hellem Grund **nie Textfarbe** (1,4 : 1) – es liegt als Band, Fläche oder Linie unter oder
-neben anthrazitfarbenem Text, genau wie das Band unter dem G im Signet. Auf Anthrazit ist Gelb auch als Text
+hinter anthrazitfarbenem Text. Auf Anthrazit ist Gelb auch als Text
 lesbar (10,5 : 1). Fehlermeldungen nutzen ein funktionales Rot (#B3261E), das nicht zur Marke gehört.
 
 ## 2. Typografie
 
-- **Archivo (variabel, lokal)** ist die einzige Schrift – dieselbe Familie wie im Logo. Überschriften Gewicht ~560,
-  leicht negativ gesperrt; Fließtext 400, 17 px, Zeilenhöhe 1,65. Archivo läuft breiter als die frühere schmale
-  Schrift, deshalb ist die Größenskala `--t-2xl` bis `--t-4xl` kleiner angesetzt.
-- **Labels** in Versalien mit Laufweite 0,16 em und gelbem Band davor – das Echo von „DIENSTLEISTUNGEN“ im Logo.
-- Nummern, Maße und Bildunterschriften ebenfalls in Archivo; Nummern bekommen einen gelben Unterstrich.
+- **Archivo (variabel, lokal)** ist die einzige Schrift – dieselbe Familie wie im Logo. H1 und H2 Gewicht 780, Zeilenhöhe
+  1,02, Laufweite −0,03 em; H3 Gewicht 700; Fließtext 400, 17 px, Zeilenhöhe 1,55.
+- Die Größen sind an die längste Zeile gebunden: „Ein Ansprechpartner.“ ist 9,9 × und „Hausmeisterservice“ 9,5 × Schriftgröße
+  breit. Beide müssen ungeteilt in ihre Spalte passen – das begrenzt `--t-4xl` und die H1 der Seitenköpfe mit Bild.
+- **Keine Versalzeilen über Überschriften, keine Pfeile hinter Links, keine Schmucknummern.** Nummern stehen nur, wo es
+  wirklich eine Reihenfolge gibt.
 - Zeilenlänge im Fließtext höchstens 66 Zeichen.
 
 ## 3. Raster und Rhythmus
 
-12 Spalten, maximal 1320 px, Randabstand `clamp(20px, 4.2vw, 56px)`. Abschnitte atmen mit
-`clamp(72px, 9vw, 144px)`. Jede Seite wechselt bewusst zwischen drei Dichten:
+12 Spalten, maximal 1760 px, Randabstand `clamp(18px, 5vw, 96px)`. Abschnitte atmen mit `clamp(56px, 7.5vw, 120px)`; zwei weiße
+Abschnitte hintereinander teilen sich den Abstand. Trennung entsteht durch Flächen (Weiß, Kalkweiß, Anthrazit, Gelb) und
+2-px-Linien, nicht durch Karten, Schatten oder runde Ecken. Jede Seite wechselt bewusst zwischen drei Dichten:
 
 1. **Bühne:** große Typografie oder großes Bild, wenig Text.
 2. **Arbeitsfläche:** Inhalt, Listen, Tafeln, Formulare.
@@ -60,7 +63,7 @@ Drei Ebenen, die aufeinander aufbauen und sich nie vermischen:
   (KI-generiert)“ zulässig und nie auf Projekt- oder Über-uns-Seiten.
 - **Symbolbilder (seit 11.10.2026):** Fünf vom Betreiber bereitgestellte Fotos typischer Trockenbau-Situationen
   ergänzen die Material-Ebene: Titelbild und Bildfolge auf der Trockenbau-Seite, Altbau in der Leistungsübersicht,
-  Fugen-Detail auf der Startseite. Sie tragen eine Marke „Symbolbild“ im Bild, „Symbolbild:“ im Alt-Text und
+  Fugen-Detail auf der Reparatur-Seite. Sie tragen eine Marke „Symbolbild“ im Bild, „Symbolbild:“ im Alt-Text und
   „Kein Projektfoto.“ in der Unterschrift. Quelle und Lizenz sind noch offen (`SYMBOLBILD_QUELLE`); sind die Bilder
   KI-generiert, lautet die Kennzeichnung „Symbolbild (KI-generiert)“. Herkunft: `src/assets/bilder/symbol/HERKUNFT.md`.
 - **Kurzvideos:** stumme Schleifen von 5–8 Sekunden, aus einem Symbolbild animiert, liegen über diesem Standbild.
@@ -85,11 +88,10 @@ gerade, gedämpft, mit Gewicht. Nichts federt, nichts dreht sich um seiner selbs
 
 **Vier Signature Motions:**
 
-1. **Architectural Hero (Startseite):** Die Überschrift baut sich zeilenweise aus Masken auf (SplitText).
-   Parallel zieht die Bemaßung ihre Linien (DrawSVG) und die Material-Visualisierung öffnet sich von unten
-   wie eine Wand, die beplankt wird. Beim Scrollen wandern die Beschriftungen leicht gegeneinander,
-   ohne Parallax-Kitsch.
-2. **Wall Construction Experience (Startseite und Trockenbau):** Ein interaktives Three.js-Modell zeigt
+1. **Loch in der Wand (Startseite):** Die Überschrift kommt zeilenweise hoch, dann rieseln Gipskrümel auf den Boden –
+   einmalig und nur per CSS. Das Foto hinter dem Loch gleitet bei Mausbewegung leicht gegen den Zeiger, als läge es
+   wirklich dahinter. Zeichnung: `loch()` in `scripts/zeichnungen.py` (fester Zufallswert, bei jedem Lauf gleich).
+2. **Wall Construction Experience (Trockenbau):** Ein interaktives Three.js-Modell zeigt
    einen *beispielhaften* Wandaufbau in vier Schritten: Profile, Dämmung, Beplankung, Spachtel und
    Oberfläche. Steuerung über Schaltflächen und auf großen Bildschirmen zusätzlich über den Scrollfortschritt.
    Ohne WebGL, ohne JavaScript, bei reduzierter Bewegung und als leichte Variante auf Mobilgeräten gibt es
@@ -106,8 +108,8 @@ gerade, gedämpft, mit Gewicht. Nichts federt, nichts dreht sich um seiner selbs
    (von #84888D – 3,2 : 1, genug für große Schrift – zur eigenen Farbe) und der Ablauf bekommt eine Fortschrittslinie.
 
 **Tiefe (Maus, ergänzend zu den Signature Motions):** Im Seitenkopf liegen hinter dem Inhalt zwei weiche
-Lichtflächen, feine Konstruktionslinien im Achsmaß-Rhythmus mit einer gestrichelten Schräge und ein kurzes gelbes
-Band. Sie sind nur rechts der Textspalte und oberhalb von Bildunterschriften sichtbar (CSS-Masken) und verschieben
+Lichtflächen und feine Konstruktionslinien im Achsmaß-Rhythmus mit einer gestrichelten Schräge (hinter Loch und Foto nur
+das Licht). Sie sind nur rechts der Textspalte sichtbar (CSS-Maske) und verschieben
 sich bei Mausbewegung um wenige Pixel gegeneinander (Lichtfläche bis 22 px, Linien bis 8 px). Auf den
 Leistungskarten neigt sich nur die Bildfläche (höchstens 3,5°), das Bild gleitet leicht dagegen, ein Schatten
 gibt Tiefe; Titel, Text und Link bleiben ruhig. Über der Bildfläche wandert ein weicher Lichtakzent (radialer
@@ -116,8 +118,8 @@ Mausbewegungen und pro Bild gebündelt (`requestAnimationFrame` – mehrere Zeig
 eine Rechnung); Fenster- und Kartenmaße werden beim Betreten bzw. nach Scroll und Größenänderung gemessen, nie im
 Bewegungspfad. Ruht die Maus, ruht alles; keine Schleife, kein Canvas, kein WebGL, keine neue Bibliothek.
 
-**Karte „Einsatzgebiet“:** Punkte reagieren auf Überfahren und Fokus (vergrößert, dunkleres Gelb, Name erscheint),
-der gewählte Ort wird groß und gelb mit anthrazitfarbener Kontur, bei gewähltem Landkreis treten die übrigen Orte
+**Karte „Einsatzgebiet“:** Punkte reagieren auf Überfahren und Fokus (vergrößert, weiß mit Kontur, Name erscheint),
+der gewählte Ort wird groß und weiß mit kräftiger anthrazitfarbener Kontur, bei gewähltem Landkreis treten die übrigen Orte
 zurück. Alles über `transform` und Farbe, ohne Übergang bei reduzierter Bewegung. Nur bei
 `(hover: hover) and (pointer: fine)` und erlaubter Bewegung; auf Touch-Geräten, bei reduzierter Bewegung, auf
 Kontakt- und Rechtsseiten gibt es weder Ebene noch Bewegung (Kontaktseiten: keine Ebene).
@@ -134,9 +136,14 @@ CSS-Sicherung.
 
 | Komponente | Zweck |
 |---|---|
-| `buehne` | Startseiten-Hero: Display-Typografie und Visualisierung mit Beschriftung |
-| `seitenkopf` (Varianten: hell, mit Bild, dunkel) | Einstieg der Unterseiten |
-| `leistungskarten` | bildgeführte Leistungsübersicht, große Fläche je Leistung |
+| `buehne` mit `loch` | Startseite: gelbe Wand, Überschrift, Loch mit Foto dahinter |
+| `seitenkopf` (Varianten: schlicht, `--bild`) | gelbe Wand mit Sockelleiste; mit Bild rechts aufgerissen (mobil oben) |
+| `anliegen` | „Was ist bei Ihnen zu tun?“: sechs Sätze, immer einer offen, führt vorausgefüllt ins Formular |
+| `leistungsband`, `weiteres` | drei eigene Bereiche auf Anthrazit, darunter gelb „Und alles Weitere?“ |
+| `fotoband` | Bild bis an den Rand, Text daneben |
+| `einsatzkreis` | kleine Übersichtskarte der Startseite; bedienbar ist die Karte auf „Einsatzgebiet“ |
+| `anfrageband` mit `kontaktliste` | gelber Abschluss jeder Seite, auf der Startseite mit `kurzformular` |
+| `leistungskarten` | bildgeführte Leistungsübersicht auf „Einsatzgebiet“ |
 | `wandaufbau` | Signature 2 – 3D-Modell mit Schritten, SVG-Rückfall |
 | `tafel` | Zeichnung oder Visualisierung mit nummerierter Legende |
 | `faelle` | Alltagsbeispiele mit direktem Weg ins Formular |
@@ -155,15 +162,15 @@ CSS-Sicherung.
 
 | Seite | Bühne | Arbeitsfläche | Ruhezone | Abschluss |
 |---|---|---|---|---|
-| Start | Architectural Hero | Leistungskarten · Wandaufbau 3D · Projekte · Netzwerk (dunkel) · 4 Schritte | „Auch kleine Arbeiten“ | „Was können wir für Sie umsetzen?“ |
+| Start | Loch in der Wand | Fallauswahl · Leistungen (dunkel) · Objektbetreuung · Projekte (sobald freigegeben) · 4 Schritte · Karte | – | Kurzformular „Erzählen Sie uns, was ansteht“ |
 | Leistungen | Seitenkopf | drei große Leistungsflächen mit Bild · Koordination · Abgrenzung | Grundsatz „Wir sagen, was wir nicht machen“ | Leistung wählen |
-| Trockenbau | Seitenkopf mit Visualisierung | Wandaufbau 3D · Anwendungen als Tafel · Vorbereitung · Abgrenzung · FAQ | Besichtigung ja/nein | Trockenbau anfragen |
+| Trockenbau | Seitenkopf mit Bild | Wandaufbau 3D · Anwendungen als Tafel · Vorbereitung · Abgrenzung · FAQ | Besichtigung ja/nein | Trockenbau anfragen |
 | Reparatur | Seitenkopf mit Detailbild | **Alltagsfälle** mit Direktanfrage · Ablauf in 3 Schritten · Abgrenzung · FAQ | „Lohnt sich das?“ | Foto schicken, Rückruf |
-| Hausmeister | Seitenkopf mit Grundriss | Objektrundgang (Grundriss) · Pflegeplan · Mieterwechsel · Abgrenzung · FAQ | Ein Ansprechpartner | Objekt beschreiben |
+| Hausmeister | Seitenkopf mit Bild | Objektrundgang (Grundriss) · Pflegeplan · Mieterwechsel · Abgrenzung · FAQ | Ein Ansprechpartner | Objekt beschreiben |
 | Projekte | Seitenkopf | Raster mit Reveal und Flip-Filter oder gestalteter Leerzustand | Dokumentationsgrundsätze | Vorhaben anfragen |
 | Projektdetail | Titelbild | Ausgangssituation · Aufgabenstellung · Ausgeführte Arbeiten · Prozessbilder · Ergebnis · Vorher/Nachher | Projektdaten | „Ähnliches Vorhaben?“ |
 | Über uns | Editorial-Kopf | Inhaber · Arbeitsweise · Fotobriefings | Zitatfreie Grundsätze | Kennenlernen |
-| Netzwerk | dunkler Kopf, Netzwerk-Geschichte (Scroll) | Zuständigkeiten · Vertragsmodelle · Ablauf mit Partnern | „Sie wissen vorher, wer was macht“ | Vorhaben mit mehreren Gewerken |
+| Netzwerk | Seitenkopf, Netzwerk-Geschichte (dunkel, Scroll) | Zuständigkeiten · Vertragsmodelle · Ablauf mit Partnern | „Sie wissen vorher, wer was macht“ | Vorhaben mit mehreren Gewerken |
 | Kontakt | Seitenkopf | Formular · Direktwege · Einsatzgebiet | FAQ vor der Anfrage | – |
 | Fragen | Seitenkopf | Themengruppen · Ablauf | – | Frage nicht dabei? |
 | Danke, 404, Rechtliches | ruhig | – | ganz | – |

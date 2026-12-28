@@ -5,103 +5,81 @@ beschreibung: Trockenbau, Reparaturen und Hausmeisterservice in Stuttgart und 30
 pfad: /
 prioritaet: 1.0
 jsonld: firma
-vorladen: visualisierung/wand-schnitt
+vorladen_datei: symbol/trockenbau-beplankung-1280.webp
 -->
 <section class="buehne" aria-labelledby="buehne-titel">
   <div class="rahmen buehne-raster">
     <div class="buehne-text">
-      <p class="label">Gashini Dienstleistungen · Stuttgart und Umgebung</p>
-      <h1 id="buehne-titel" class="buehne-titel"><span class="zeile"><span>Kleine Arbeiten.</span></span> <span class="zeile"><span>Großes Netzwerk.</span></span> <span class="zeile zeile--leise"><span>Ein Ansprechpartner.</span></span></h1>
-      <p class="buehne-unter">Trockenbau, Reparaturen und Hausmeisterservice rund um Ihre Immobilie in Stuttgart und Umgebung – sauber geplant, ordentlich ausgeführt und bei Bedarf mit Fachbetrieben abgestimmt.</p>
+      <h1 id="buehne-titel" class="buehne-titel"><span class="zeile"><span>Kleine Arbeiten.</span></span> <span class="zeile"><span>Großes Netzwerk.</span></span> <span class="zeile"><span>Ein Ansprechpartner.</span></span></h1>
+      <p class="einleitung">Trockenbau, Reparaturen und Hausmeisterservice rund um Ihre Immobilie in Stuttgart und Umgebung. Bei Bedarf stimmen wir uns mit Fachbetrieben ab.</p>
       <div class="knopf-reihe">
-        <a class="knopf knopf--primaer" href="@/kontakt/#anfrage">Vorhaben beschreiben <span class="pfeil" aria-hidden="true">→</span></a>
-        <a class="knopf knopf--sekundaer" href="#wandaufbau">So entsteht eine Wand</a>
+        <a class="knopf knopf--primaer" href="#anfrage">Vorhaben beschreiben</a>
+        <a class="knopf knopf--sekundaer" href="#anliegen">Was ist zu tun?</a>
       </div>
-      <ul class="buehne-fakten" aria-label="Leistungsbereiche">
-        <li>Trockenbau</li><li>Reparatur</li><li>Hausmeisterservice</li><li>Koordination</li>
-      </ul>
     </div>
-    [[visual-schnitt]]
+    [[loch datei="symbol/trockenbau-beplankung-1280.webp" alt="Durch ein Loch in einer gelben Wand sieht man, wie eine Gipsplatte auf das Ständerwerk geschraubt wird."]]
   </div>
 </section>
 
-<section class="abschnitt abschnitt--linie" aria-labelledby="leistungen-titel">
+<section class="abschnitt" id="anliegen" aria-labelledby="anliegen-titel">
   <div class="rahmen">
-    <div class="kopfzeile">
-      <div>
-        <p class="label">Leistungen</p>
-        <h2 id="leistungen-titel" data-zeilen>Drei Bereiche, die wir selbst ausführen.</h2>
-      </div>
-      <a class="textlink" href="@/leistungen/">Alle Leistungen <span class="pfeil" aria-hidden="true">→</span></a>
-    </div>
-    [[leistungskarten]]
-    <div class="koordination-zeile" data-zeigen>
-      <h3>Koordination weiterer Gewerke</h3>
+    <h2 id="anliegen-titel" data-zeilen>Was ist bei Ihnen zu tun?</h2>
+    <p class="einleitung">Nicht jedes Vorhaben braucht eine Großbaustelle. Gerade die überschaubaren Arbeiten bleiben liegen, weil sich niemand zuständig fühlt. Genau dafür sind wir da.</p>
+    [[anliegen]]
+  </div>
+</section>
+
+<section class="abschnitt dunkel" id="leistungen" aria-labelledby="leistungen-titel">
+  <div class="rahmen">
+    <h2 id="leistungen-titel" data-zeilen>Drei Bereiche, die wir selbst ausführen</h2>
+    [[leistungsband]]
+    <div class="weiteres">
+      <h3>Und alles Weitere?</h3>
       <p>Braucht ein Vorhaben mehr als ein Gewerk, stimmen wir die Arbeiten mit Fachbetrieben ab – und sagen vorher, wer was macht und wer Ihr Vertragspartner ist.</p>
-      <a class="textlink" href="@/netzwerk/">Zum Netzwerk <span class="pfeil" aria-hidden="true">→</span></a>
+      <a class="textlink" href="@/netzwerk/">So arbeitet das Netzwerk</a>
     </div>
   </div>
 </section>
 
-<section class="ruhe abschnitt--flaeche" aria-labelledby="klein-titel">
-  <div class="rahmen raster">
-    <div class="sp-lang">
-      <p class="label">Auch kleine Aufträge</p>
-      <h2 id="klein-titel" class="leitsatz">Nicht jedes Vorhaben braucht eine Großbaustelle. <em>Manches braucht nur jemanden, der es ordentlich erledigt.</em></h2>
-    </div>
-    <div class="sp-halb-r">
-      <p class="einleitung">Die Tür, die schleift. Das Loch nach dem Umzug. Die Wohnung zwischen zwei Mietern. Gerade die überschaubaren Arbeiten bleiben liegen, weil sich niemand zuständig fühlt. Genau dafür sind wir da.</p>
-      <p><a class="textlink" href="@/leistungen/reparatur-und-instandhaltung/">Beispiele aus dem Alltag <span class="pfeil" aria-hidden="true">→</span></a></p>
-    </div>
-    <figure class="bildband bildband--mitte">
-      <div class="bildband-flaeche" data-enthuellen>[[symbolbild datei="symbol/fuge-streiflicht.webp" video="fuge-licht" alt="Frisch gespachtelte Fuge zwischen zwei Gipsplatten im seitlichen Licht." groessen="(min-width: 1240px) 1180px, 100vw"]]</div>
-      <figcaption>Symbolbild – frisch gespachtelte Fuge im Streiflicht. Kein Projektfoto.</figcaption>
-    </figure>
+<section class="fotoband" aria-labelledby="vorort-titel">
+  <figure class="fotoband-bild">[[symbolbild datei="symbol/treppenhaus-mehrfamilienhaus.webp" ki="ja" video="treppenhaus-licht" alt="Helles Treppenhaus in einem Mehrfamilienhaus mit Briefkästen, Steintreppe und Geländer." groessen="(min-width: 900px) 54vw, 100vw"]]</figure>
+  <div class="fotoband-text">
+    <h2 id="vorort-titel">Für alle, die nicht selbst vor Ort sein können</h2>
+    <p class="einleitung">Vermieter, Hausverwaltungen und Eigentümergemeinschaften bekommen einen festen Ansprechpartner, der das Objekt kennt. Regelmäßig nach Plan oder bei Bedarf.</p>
+    <a class="knopf knopf--primaer" href="[[kontakt-link leistung="hausmeister" anliegen="Betreuung für ein Objekt"]]" data-uebernehmen="hausmeister" data-anliegen="Betreuung für ein Objekt">Betreuung anfragen</a>
   </div>
 </section>
 
-[[wandaufbau]]
-
-<section class="abschnitt" aria-labelledby="projekte-titel">
-  <div class="rahmen">
-    <div class="kopfzeile">
-      <div>
-        <p class="label">Projekte</p>
-        <h2 id="projekte-titel" data-zeilen>Ausgewählte Arbeiten</h2>
-      </div>
-      <a class="textlink" href="@/projekte/">Alle Projekte <span class="pfeil" aria-hidden="true">→</span></a>
-    </div>
-    [[projekte-vorschau]]
-  </div>
-</section>
-
-<section class="abschnitt dunkel" aria-labelledby="netzwerk-titel">
-  <div class="rahmen">
-    <div class="kopfzeile">
-      <div>
-        <p class="label label--hell">Netzwerk</p>
-        <h2 id="netzwerk-titel" data-zeilen>Ein Ansprechpartner. Die richtigen Kontakte für alles Weitere.</h2>
-        <p class="einleitung">Rund um eine Immobilie fallen oft Arbeiten mehrerer Gewerke an. Wir übernehmen, was in unseren Leistungsumfang fällt, und stimmen alles Weitere mit Fachbetrieben ab.</p>
-      </div>
-      <a class="textlink" href="@/netzwerk/">Wie die Zusammenarbeit funktioniert <span class="pfeil" aria-hidden="true">→</span></a>
-    </div>
-    [[netzwerk]]
-  </div>
-</section>
+[[projekte-start]]
 
 <section class="abschnitt" aria-labelledby="ablauf-titel">
   <div class="rahmen">
     <div class="kopfzeile">
-      <div>
-        <p class="label">Ablauf</p>
-        <h2 id="ablauf-titel" data-zeilen>Vier Schritte, keine Überraschungen.</h2>
-      </div>
-      <a class="textlink" href="@/fragen/">Fragen &amp; Ablauf <span class="pfeil" aria-hidden="true">→</span></a>
+      <h2 id="ablauf-titel" data-zeilen>Vier Schritte, keine Überraschungen</h2>
+      <a class="textlink" href="@/fragen/">Fragen &amp; Ablauf</a>
     </div>
     [[ablauf]]
   </div>
 </section>
 
-[[einsatzgebiet-band titel="In Stuttgart und Umgebung für Sie da" text="Wir arbeiten in allen Stuttgarter Stadtbezirken und im Umkreis von etwa 30 Kilometern – in den Landkreisen Ludwigsburg, Esslingen und Böblingen und im Rems-Murr-Kreis."]]
+<section class="abschnitt abschnitt--flaeche" aria-labelledby="gebiet-titel">
+  <div class="rahmen gebiet">
+    <div>
+      <h2 id="gebiet-titel" data-zeilen>In Stuttgart und 30 Kilometer drum herum</h2>
+      <p class="einleitung">Wir arbeiten in allen Stuttgarter Stadtbezirken und im Umkreis von etwa 30 Kilometern – in den Landkreisen Ludwigsburg, Esslingen und Böblingen und im Rems-Murr-Kreis.</p>
+      <a class="knopf knopf--primaer" href="@/einsatzgebiet/#karte-titel">Ort oder PLZ prüfen</a>
+    </div>
+    [[einsatzkreis]]
+  </div>
+</section>
 
-[[abschluss titel="Was können wir für Sie umsetzen?" text="Wählen Sie, worum es geht – oder beschreiben Sie es einfach in ein paar Sätzen. Fotos helfen, sind aber kein Muss." knopf="Vorhaben beschreiben" schnellwahl="ja" label="Anfrage"]]
+<section class="abschnitt gelb" id="anfrage" aria-labelledby="anfrage-titel">
+  <div class="rahmen anfrageband">
+    <div>
+      <h2 id="anfrage-titel">Erzählen Sie uns, was ansteht</h2>
+      <p class="einleitung">Ein paar Sätze genügen. Wir melden uns mit einer ersten Einschätzung oder rufen Sie zurück.</p>
+      [[kontaktliste]]
+    </div>
+    [[kurzformular]]
+  </div>
+</section>
