@@ -240,7 +240,7 @@ def t_bewegung():
     for f in ("bewegung.js", "wandaufbau.js", "site.js", "vendor/gsap.min.js", "vendor/ScrollTrigger.min.js", "vendor/SplitText.min.js", "vendor/Flip.min.js"):
         roh = io.open(os.path.join(js, f), encoding="utf-8").read()
         assert not re.search(r"\beval\(|new Function\(", roh), "eval/new Function in " + f
-    start = io.open(os.path.join(WURZEL, "web", "index.html"), encoding="utf-8").read()
+    start = io.open(os.path.join(WURZEL, "web", "leistungen", "trockenbau", "index.html"), encoding="utf-8").read()
     assert "data-wandaufbau" in start and 'class="wandaufbau-rueckfall"' in start and "zg--explosion" in start, "Wandaufbau ohne Rückfall-Zeichnung"
     impressum = io.open(os.path.join(WURZEL, "web", "impressum", "index.html"), encoding="utf-8").read()
     assert "gsap.min.js" not in impressum and "wandaufbau.js" not in impressum, "Rechtstexte laden unnötig Bewegungsskripte"

@@ -54,10 +54,15 @@ Wiederkehrende Bausteine werden mit doppelten eckigen Klammern eingefügt:
 | `[[abschluss titel="…" text="…"]]` | derselbe mit eigenem Text |
 | `[[faq seite="trockenbau"]]` | Fragen, die in `faq.json` der Seite zugeordnet sind |
 | `[[projekte-vorschau]]`, `[[projekte-galerie]]` | Projektkarten bzw. vollständige Galerie |
-| `[[abschluss … knopf="…" leistung="reparatur" variante="dunkel" schnellwahl="ja"]]` | Abschluss mit eigenem Knopf, vorausgewählter Leistung, dunkler Variante oder Schnellwahl |
+| `[[abschluss … knopf="…" leistung="reparatur" schnellwahl="ja"]]` | Abschluss mit eigenem Knopf, vorausgewählter Leistung oder Schnellwahl |
 | `[[kontakt-link leistung="trockenbau" anliegen="…"]]` | Link ins Formular mit Vorauswahl (in `href="…"` verwendbar) |
 | `[[wandaufbau]]` | interaktiver Wandaufbau (3D mit Zeichnung als Rückfall) |
-| `[[visual-schnitt]]`, `[[bild datei="…" alt="…"]]` | Visualisierung der Startseite bzw. ein Bild mit `srcset` |
+| `[[bild datei="…" alt="…"]]` | ein Bild mit `srcset` |
+| `[[loch datei="symbol/…-1280.webp" alt="…"]]` | Bühne der Startseite: Loch in der Wand mit Foto dahinter (Bild wechseln: auch `vorladen_datei` in den Kopfdaten anpassen) |
+| `[[anliegen]]` | „Was ist bei Ihnen zu tun?“ – Sätze, Antworten und Bilder in `ANLIEGEN`, `scripts/build-site.py` |
+| `[[leistungsband]]` | drei Leistungen auf dunklem Grund (Texte in `LEISTUNGSBAND`) |
+| `[[projekte-start]]` | Projektabschnitt der Startseite; erscheint erst mit dem ersten freigegebenen Projekt |
+| `[[einsatzkreis]]`, `[[kontaktliste]]`, `[[kurzformular]]` | Übersichtskarte, Kontaktliste und Kurzform der Anfrage (gleiche Felder und Prüfungen wie das große Formular) |
 | `[[netzwerk-geschichte]]` | Netzwerk-Schema, das sich beim Scrollen in fünf Schritten aufbaut (Texte in `NETZ_SCHRITTE`, `scripts/build-site.py`) |
 | `[[symbolbild datei="symbol/…" alt="…"]]` | fremdes Foto mit Marke „Symbolbild“ und Alt-Präfix (Herkunft in `src/assets/bilder/symbol/HERKUNFT.md` eintragen); mit `ki="ja"` als „Symbolbild · KI“ / „Symbolbild (KI-generiert): …“, mit `fokus="rechts"` oder `"links"` für den Bildausschnitt |
 | `[[symbolbild … video="name"]]` | dazu ein stummer Kurzclip, sobald `src/assets/videos/name.webm` oder `.mp4` existiert; vorher in der Vorschau der Hinweis „Video geplant“ |
@@ -75,8 +80,8 @@ Kopfdaten für Suchmaschinen: `dienst: Name | Leistungsart` erzeugt auf Leistung
 warum, erklärt `docs/SEO-PLAN.md`.
 
 Kopfdaten für Skripte: `bewegung: nein` lädt keine Animationsbibliothek (Rechtstexte, Danke, 404),
-`skripte: flip` lädt zusätzlich den Flip-Filter (Projektübersicht), `vorladen: visualisierung/wand-schnitt`
-lädt das Bild der Bühne vor.
+`skripte: flip` lädt zusätzlich den Flip-Filter (Projektübersicht), `vorladen: symbol/…`
+lädt das Bild des Seitenkopfs vor, `vorladen_datei: symbol/….webp` genau eine Datei (Startseite).
 
 Redaktionelle Hinweise stehen in `<p class="redaktion">[FREIGABE ERFORDERLICH: …]</p>`. Sie erscheinen in der Vorschau
 als aufklappbarer „Offener Punkt“ und verhindern die Veröffentlichung. Wenn der Punkt geklärt ist: Text anpassen und den
@@ -179,4 +184,4 @@ npm run bauen               # → src/assets/js/wandaufbau.js und src/assets/js/
 npm run renderings          # → src/assets/bilder/visualisierung/*.webp und anker.json (Chromium nötig)
 ```
 Danach wie gewohnt bauen und prüfen. Das 3D-Modell steht in `quelle/szene.js` (Maße in Metern); jede Änderung an der
-Kamera der Ansicht „gesamt“ verschiebt die Beschriftung der Startseite – deshalb immer auch `renderings` laufen lassen.
+Kamera der Ansicht „gesamt“ verändert auch die Standbilder – deshalb immer auch `renderings` laufen lassen.

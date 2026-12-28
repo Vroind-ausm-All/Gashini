@@ -31,9 +31,9 @@ selbst fotografieren; das Briefing steht in Abschnitt 1.
 | F4 | Firmenfahrzeug vor einem Objekt | Über uns, Einblicke | Foto | B | `fotos/einblick-fahrzeug-*.webp` | Fotobriefing |
 | F5 | eigene Fuge im Streiflicht | Über uns, Einblicke | Foto | B | `fotos/einblick-detail-*.webp` | Fotobriefing |
 | F6 | Inhaber stellt sich vor (30–45 s) | Über uns | Video | C | `videos/vorstellung.mp4` | Abspieler mit Untertiteln nötig |
-| S1 | Loch in der Wand wird gespachtelt | Reparatur, Seitenkopf · Startseite Karte 02 | KI-Bild | **A** | `symbol/wand-ausbessern-spachteln` | **eingebaut** (Marke „Symbolbild · KI“) |
+| S1 | Loch in der Wand wird gespachtelt | Reparatur, Seitenkopf · Startseite Fallauswahl | KI-Bild | **A** | `symbol/wand-ausbessern-spachteln` | **eingebaut** (Marke „Symbolbild · KI“) |
 | S2 | Türband wird eingestellt | Leistungsübersicht Zeile 02 (statt `loch-in-der-wand`) | KI-Bild | B | `symbol/reparatur-tuer` | offen – nicht mehr nötig, bringt aber Abwechslung |
-| S3 | gepflegtes Treppenhaus | Hausmeister Seitenkopf · Startseite Karte 03 | KI-Bild | **A** | `symbol/treppenhaus-mehrfamilienhaus` | **eingebaut** |
+| S3 | gepflegtes Treppenhaus | Hausmeister Seitenkopf · Startseite Fotoband | KI-Bild | **A** | `symbol/treppenhaus-mehrfamilienhaus` | **eingebaut** |
 | S4 | Teilen-Vorschau (Open Graph) | jede Seite, wenn sie geteilt wird | KI-Bild + Logo | **A** | `og/teilen.jpg` | fehlt ganz |
 | S5 | Schaden mit dem Smartphone fotografieren | Reparatur „Drei Schritte bis zur Antwort“ | KI-Bild | B | `symbol/schaden-fotografieren` | Platz wird beim Einbau angelegt |
 | S6 | Wohnung nach Auszug, bereit zur Übergabe | Hausmeister „Zwischen zwei Mietverhältnissen“ | KI-Bild | B | `symbol/mieterwechsel-wohnung` | Platz wird beim Einbau angelegt |
@@ -41,7 +41,7 @@ selbst fotografieren; das Briefing steht in Abschnitt 1.
 | S8 | abgehängte Decke im Bau | Trockenbau „Wofür“ (neben dem Dachgeschoss) | KI-Bild | B | `symbol/abgehaengte-decke-montage` | **eingebaut** |
 | S9 | Kontrollgang im Keller | Hausmeister „Für wen“ · Leistungsübersicht Zeile 03 | KI-Bild | C | `symbol/kontrollgang-kellerflur` | **eingebaut** |
 | S10 | kleines Loch in heller Wand | 404-Seite · Leistungsübersicht Zeile 02 | KI-Bild | C | `symbol/loch-in-der-wand` | **eingebaut** |
-| V1 | Licht wandert über die Fuge | Startseite, Bildband „Auch kleine Aufträge“ | Video aus Bild | **A** | `videos/fuge-licht` | **Platz fertig** – Datei ablegen genügt |
+| V1 | Licht wandert über die Fuge | Reparatur, Bildband unter „Lohnt sich eine Anfrage …“ | Video aus Bild | **A** | `videos/fuge-licht` | **Platz fertig** – Datei ablegen genügt |
 | V2 | Schraube wird eingedreht | Trockenbau, Seitenkopf | Video aus Bild | **A** | `videos/trockenbau-schrauben` | **Platz fertig** |
 | V3 | langsame Fahrt durch den Altbau | Leistungsübersicht, Zeile Trockenbau | Video aus Bild | B | `videos/altbau-durchgang` | **Platz fertig** |
 | V4 | Sonne wandert über die Dachschrägen | Trockenbau „Wofür“ | Video aus Bild | C | `videos/dachgeschoss-licht` | **Platz fertig** (Freigabe Dachschrägen offen) |
@@ -148,7 +148,7 @@ Prüfen: Das Loch ist klein und ordentlich (keine Kabel dahinter), die Klinge li
 
 #### S2 · Reparatur – Türband wird eingestellt · **A** · 3:2 · `symbol/reparatur-tuer`
 
-Platz: Leistungskarte 02 der Startseite und Zeile „Reparatur & Instandhaltung“ der Leistungsübersicht (dort jetzt
+Platz: Fallauswahl der Startseite und Zeile „Reparatur & Instandhaltung“ der Leistungsübersicht (dort jetzt
 Zeichnungen). Ausgangsbild für V7.
 
 ```
@@ -161,7 +161,7 @@ Prüfen: Das Band sieht echt aus (zwei Teile, Bolzen), der Schlüssel steckt sin
 
 #### S3 · Hausmeisterservice – gepflegtes Treppenhaus · **A** · 3:2 · `symbol/treppenhaus-mehrfamilienhaus` · ✓ eingebaut
 
-Platz: Seitenkopf der Hausmeister-Seite, Leistungskarte 03 der Startseite, Zeile 03 der Leistungsübersicht.
+Platz: Seitenkopf der Hausmeister-Seite, Fotoband der Startseite, Zeile 03 der Leistungsübersicht.
 Ausgangsbild für V6.
 
 ```
@@ -305,7 +305,7 @@ no audio.
 
 #### V1 · Licht wandert über die Fuge · **A** · aus `symbol/fuge-streiflicht` · `videos/fuge-licht`
 
-Platz: Startseite, Bildband unter „Auch kleine Aufträge“ (fertig vorbereitet).
+Platz: Reparatur-Seite, Bildband unter „Lohnt sich eine Anfrage für so etwas Kleines?“ (fertig vorbereitet).
 
 ```
 The warm sunlight slowly drifts along the freshly filled drywall joint from left to right, the raking light gradually

@@ -47,12 +47,12 @@ Vor jeder Produktion ein Muster gegen den HEX-Wert prüfen.
 
 | Token | HEX | Einsatz | Kontrast |
 |---|---|---|---|
-| `--c-kalk` | `#F4F2ED` | Seitenhintergrund | – |
+| `--c-kalk` | `#F4F2ED` | Wechselfläche, Kästen, Bildmarken (Seitenhintergrund ist Weiß) | – |
 | `--c-kalk-2` | `#EBE8E1` | abgesetzte Abschnitte, Bühnen der Visualisierungen | – |
 | `--c-anthrazit` | `#1E2124` | Text, Schaltflächen, dunkle Abschnitte, Fuß | 14,5 : 1 auf Kalkweiß |
 | `--c-text-2` / `--c-text-3` | `#4F5358` / `#62666B` | Sekundärtext | 6,9 : 1 / 5,2 : 1 |
-| `--c-gelb` | `#FFC93C` | Band unter Schaltflächen und Labels, aktive Navigation, Nummern-Unterstrich, Flächen in Zeichnungen, Text **nur auf Anthrazit** | 10,5 : 1 auf Anthrazit |
-| `--c-gelb-dunkel` | `#EDB420` | Linien in Zeichnungen (Rundgang, Maßkette) | – |
+| `--c-gelb` | `#FFC93C` | die „Wand“: Bühne, Seitenköpfe, Anfrageband, gewählte Zustände, aktive Navigation, Karte, Flächen in Zeichnungen; Text **nur auf Anthrazit** | 10,5 : 1 auf Anthrazit |
+| `--c-gelb-dunkel` | `#E3A911` | Linien in Zeichnungen (Rundgang, Maßkette) | – |
 | `--c-fehler` | `#B3261E` | **nur** Fehlermeldungen im Formular – Funktionsfarbe, kein Markenakzent | 5,8 : 1 |
 
 **Gelb-Regel:** Signalgelb auf Kalkweiß erreicht nur 1,4 : 1. Deshalb erscheint Gelb auf hellem Grund ausschließlich als
@@ -61,28 +61,28 @@ Auf Anthrazit darf Gelb auch Text sein.
 
 ## Bausteine mit dem Band
 
-- **Primäre Schaltfläche:** Anthrazit mit 4 px gelbem Band unten; beim Überfahren steigt das Gelb auf.
+- **Primäre Schaltfläche:** Anthrazit, rechteckig, 2 px Kontur; beim Überfahren wird die Fläche durchsichtig. „Anfragen“ im Kopf: Gelb.
 - **Auf dunklen Flächen:** gelbe Schaltfläche mit anthrazitfarbener Schrift.
-- **Label:** gelbes Band (22 × 3 px) vor Versalien mit Laufweite 0,16 em – wie „DIENSTLEISTUNGEN“ im Logo.
-- **Nummern** (Schritte, Abläufe): Anthrazit mit gelbem Unterstrich.
+- **Zwischenüberschriften:** fett in normaler Schreibung, keine Versalzeilen über Überschriften.
+- **Nummern:** nur bei echten Reihenfolgen, ohne Schmuck.
 - **Fokus:** 3 px Anthrazit auf hellem Grund, Gelb auf dunklem Grund; Eingabefelder bekommen einen gelben Saum.
 
 ## Schrift
 
 **Archivo** (SIL Open Font License) – die Schrift des Logos – ist die einzige Schrift der Website und der Vorlagen.
 Variable Datei mit Stärke 100–900, Teilmenge Latin, lokal ausgeliefert (`src/assets/fonts/archivo-var.woff2`).
-Überschriften Stärke ~560 mit leicht negativer Laufweite, Fließtext 400, Labels 500 in Versalien mit Laufweite
-0,16 em. Im Logo liegen die Buchstaben als Pfade vor; die Wortmarke wird nie mit der Webschrift nachgesetzt.
+Überschriften Stärke 780 mit negativer Laufweite (−0,03 em), Zwischenüberschriften 700, Fließtext 400; keine
+Versalzeilen. Im Logo liegen die Buchstaben als Pfade vor; die Wortmarke wird nie mit der Webschrift nachgesetzt.
 
 ## Material und Bewegung
 
-**Material:** Kalkweiße Flächen, Haarlinien, die erzeugte Betonstruktur hinter Zeichnungen. Visualisierungen sind
+**Material:** Die gelbe Wand mit Loch, Riss und Sockelleiste, weiße und kalkweiße Flächen, 2-px-Linien. Visualisierungen sind
 eigene Renderings des Wandmodells (gelbe Anrisslinien statt der früheren roten), Symbolbilder sind gekennzeichnet
 (`docs/MEDIENLISTE.md`). Echte Projektfotos haben immer Vorrang.
 
 **Bewegung erklärt Aufbau – sie ist Verbesserung, nie Voraussetzung** (vollständig in `docs/CREATIVE-DIRECTION.md`):
 - Engine: GSAP (ScrollTrigger, SplitText, DrawSVG, Flip), lokal ausgeliefert.
-- Signature Motions: *Architectural Hero*, *Wall Construction Experience*, *Project Reveal* und die
+- Signature Motions: *Loch in der Wand*, *Wall Construction Experience*, *Project Reveal* und die
   *Netzwerk-Geschichte* (das Schema der Netzwerk-Seite wächst beim Scrollen in fünf Stufen).
 - Der Kopf verdichtet sich am Desktop beim Scrollen von der Hauptvariante zur Kompakt-Variante, ohne den Inhalt zu
   verschieben; auf dem Handy weicht er beim Herunterscrollen.

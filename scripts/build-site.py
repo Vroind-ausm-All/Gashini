@@ -214,44 +214,69 @@ for _k in EINSATZ["kreise"]:
         _m = EINSATZ["mittelpunkt"]
         if zg.luftlinie_km((_m["breite"], _m["laenge"]), (_o["breite"], _o["laenge"])) > EINSATZ["radius_km"]:
             raise SystemExit("data/einsatzgebiet.json: %s liegt außerhalb von %d km" % (_o["name"], EINSATZ["radius_km"]))
-ANKER = json.loads(lesen(os.path.join(BILDER, "visualisierung", "anker.json")))
 
-# ------------------------------------------------------------------ Bühne: Visualisierung mit Beschriftung
-HERO_BESCHRIFTUNG = [   # Schlüssel in anker.json, Legendentext, Versatz der Nummer (Bildpunkte bei 1920 × 1600)
-    ("uw", "UW-Profil an Boden und Decke", (-90, 60)),
-    ("cw", "CW-Ständer, Achsmaß 625 mm", (-120, -90)),
-    ("daemmung", "Mineralwolle zwischen den Ständern", (-40, -150)),
-    ("platte", "Gipsplatte 12,5 mm, verschraubt", (70, -140)),
-    ("spachtel", "Fugen und Schrauben gespachtelt", (110, 120)),
-    ("oberflaeche", "Fertige Oberfläche", (130, 90)),
+# ------------------------------------------------------------------ Startseite
+ANLIEGEN = [   # Satz, Antwort, Symbolbild, Alt-Text, KI-generiert, Schlüssel im Formular, Ziel, Linktext
+    ("Da ist ein Loch in der Wand", "Die Stelle wird sauber vorbereitet, hinterlegt, geschlossen und geschliffen – damit man hinterher nichts mehr sieht.",
+     "loch-in-der-wand", "Loch in einer hellen Innenwand knapp über der Sockelleiste.", True,
+     "reparatur", "leistungen/reparatur-und-instandhaltung/", "Mehr zu Reparaturen"),
+    ("Die Wohnung steht zwischen zwei Mietern", "Rundgang nach dem Auszug, Liste der offenen Punkte, dann Wände, Decken und kleinere Reparaturen. So kann der nächste Mieter einziehen.",
+     "wand-ausbessern-spachteln", "Eine beschädigte Stelle in einer weißen Innenwand wird gespachtelt.", True,
+     "hausmeister", "leistungen/hausmeisterservice/#mieterwechsel", "Mehr zum Mieterwechsel"),
+    ("Aus einem Raum sollen zwei werden", "Nichttragende Trennwand aus Ständerwerk und Gipsplatten, auch mit Tür – ohne Mauern und lange Trocknungszeiten.",
+     "innenausbau-altbau", "Altbauwohnung im Innenausbau: Wände mit Gipsplatten beplankt, Fugen gespachtelt.", False,
+     "trockenbau", "leistungen/trockenbau/", "Mehr zum Trockenbau"),
+    ("Die Decke soll tiefer", "Eine neue Deckenebene unter der Rohdecke, mit Raum für Leitungen und Leuchten.",
+     "abgehaengte-decke-montage", "Abgehängte Decke im Bau: Metallprofile unter der Rohdecke, zur Hälfte mit Gipsplatten beplankt.", True,
+     "trockenbau", "leistungen/trockenbau/", "Mehr zum Trockenbau"),
+    ("Niemand sieht regelmäßig nach dem Haus", "Rundgänge nach Plan: Eingang, Treppenhaus, Beleuchtung, Keller. Danach bekommen Sie ein kurzes Protokoll.",
+     "kontrollgang-kellerflur", "Kontrollgang im Kellerflur: Der Wandsockel wird mit der Taschenlampe geprüft.", True,
+     "hausmeister", "leistungen/hausmeisterservice/", "Mehr zum Hausmeisterservice"),
+    ("Es braucht mehr als ein Gewerk", "Wir stimmen die Arbeiten mit Fachbetrieben ab. Wer was macht und wer Ihr Vertragspartner ist, steht vorher im Angebot.",
+     "abstimmung-grundriss", "Zwei Personen stimmen sich an einem Grundriss ab, daneben Zollstock und Bleistift.", True,
+     "mehrere", "netzwerk/", "Mehr zum Netzwerk"),
 ]
 
-def visual_schnitt(von):
-    b, h = 1920, 1600
-    anker = ANKER["wand-schnitt"]
-    marken = []
-    for i, (schluessel, _, (dx, dy)) in enumerate(HERO_BESCHRIFTUNG, start=1):
-        x0, y0 = anker[schluessel][0] * b, anker[schluessel][1] * h
-        x1, y1 = min(max(x0 + dx, 40), b - 40), min(max(y0 + dy, 40), h - 40)
-        akzent = schluessel == "cw"
-        marken.append(
-            '<g class="vl-gruppe" data-beschriftung>'
-            '<path class="vl-linie" data-linie d="M%.0f,%.0f L%.0f,%.0f"/>'
-            '<circle class="vl-punkt%s" cx="%.0f" cy="%.0f" r="7"/>%s'
-            '<circle class="vl-nr" cx="%.0f" cy="%.0f" r="34"/><text class="vl-nr-text" x="%.0f" y="%.0f" text-anchor="middle">%d</text></g>'
-            % (x0, y0, x1, y1, " vl-punkt--akzent" if akzent else "", x0, y0,
-               '<circle class="vl-ring" cx="%.0f" cy="%.0f" r="16"/>' % (x0, y0) if akzent else "",
-               x1, y1, x1, y1 + 13, i))
-    svg = ('<svg class="visual-ueberlagerung" viewBox="0 0 %d %d" preserveAspectRatio="none" aria-hidden="true" focusable="false" '
-           'xmlns="http://www.w3.org/2000/svg">%s</svg>' % (b, h, "".join(marken)))
-    legende = '<ol class="legende" aria-label="Schichten im Bild">%s</ol>' % "".join(
-        "<li>%s</li>" % esc(t) for _, t, _ in HERO_BESCHRIFTUNG)
-    return ('<figure class="buehne-bild"><div class="visual">%s%s</div>%s'
-            '<figcaption>Visualisierung – beispielhafter Wandaufbau, vereinfacht. Kein Projektfoto.</figcaption></figure>'
-            % (bild_html(von, "visualisierung/wand-schnitt.webp",
-                         "Visualisierung einer Metallständerwand im Schnitt: links offenes Ständerwerk, dann Mineralwolle, "
-                         "Gipsplatten mit Schrauben, gespachtelte Fuge und rechts die fertige Oberfläche.",
-                         laden="eager", groessen="(min-width: 1000px) 46vw, 100vw", prioritaet=True), svg, legende))
+def anliegen_html(von):
+    """„Was ist bei Ihnen zu tun?“: sechs Sätze, immer einer offen (natives <details name>). Der Knopf führt mit
+    Vorauswahl zur Kontaktseite; site.js übernimmt den Fall stattdessen in das Kurzformular derselben Seite."""
+    teile = []
+    for i, (satz, antwort, bild, alt, ki, schluessel, ziel, linktext) in enumerate(ANLIEGEN):
+        teile.append('<details name="anliegen"%s><summary>%s</summary><div class="anliegen-tafel"><div class="anliegen-bild">%s</div><p>%s</p>'
+                     '<div class="knopf-reihe"><a class="knopf knopf--primaer" href="%s" data-uebernehmen="%s" data-anliegen="%s">Dafür anfragen</a>'
+                     '<a class="textlink" href="@/%s">%s</a></div></div></details>'
+                     % (" open" if i == 0 else "", esc(satz),
+                        symbolbild_html(von, "symbol/%s.webp" % bild, alt, ki=ki, groessen="(min-width: 821px) 45vw, 92vw"),
+                        esc(antwort), kontakt_link(schluessel, satz), schluessel, esc(satz), ziel, esc(linktext)))
+    return '<div class="anliegen" data-anliegen-liste>%s</div>' % "".join(teile)
+
+LEISTUNGSBAND = [
+    ("leistungen/trockenbau/", "Trockenbau & Innenausbau", "Räume neu aufteilen, Wände und Decken verkleiden, Beschädigtes ersetzen.",
+     ["Nichttragende Trennwände, auch mit Tür", "Vorsatzschalen und Verkleidungen", "Abgehängte Decken", "Anpassungen im Bestand"]),
+    ("leistungen/reparatur-und-instandhaltung/", "Reparatur & Instandhaltung", "Für Arbeiten, die zu klein für ein eigenes Projekt sind, aber nicht liegen bleiben sollten.",
+     ["Wand- und Deckenschäden ausbessern", "Türen einstellen und instand setzen", "Montagen und Möbelaufbau", "Silikonfugen erneuern"]),
+    ("leistungen/hausmeisterservice/", "Hausmeisterservice", "Jemand, der regelmäßig nach dem Objekt sieht und sich meldet, bevor ein Schaden groß wird.",
+     ["Regelmäßige Objektkontrollen mit Protokoll", "Kleinere Instandhaltung", "Vorbereitung von Mieterwechseln", "Abstimmung mit Fachbetrieben"]),
+]
+
+def leistungsband_html():
+    return '<div class="leistungsband">%s</div>' % "".join(
+        '<article data-zeigen><h3><a href="@/%s">%s</a></h3><p>%s</p><ul>%s</ul></article>'
+        % (ziel, esc(titel), esc(text), "".join("<li>%s</li>" % esc(x) for x in punkte)) for ziel, titel, text, punkte in LEISTUNGSBAND)
+
+def loch_html(von, datei, alt):
+    if not datei.startswith("symbol/") or not os.path.exists(os.path.join(BILDER, datei)):
+        raise SystemExit("Bild für die Bühne fehlt: " + datei)
+    return ('<figure class="loch">%s<figcaption>Symbolbild, kein Projektfoto</figcaption></figure>'
+            % zg.loch("@/assets/bilder/" + datei, esc("Symbolbild: " + alt)))
+
+def projekte_start(von):
+    """Projekte erscheinen auf der Startseite, sobald freigegebene vorliegen – vorher kein leerer Abschnitt."""
+    if not PROJEKTE:
+        return ""
+    return ('<section class="abschnitt" aria-labelledby="projekte-titel"><div class="rahmen"><div class="kopfzeile">'
+            '<h2 id="projekte-titel" data-zeilen>Ausgewählte Arbeiten</h2><a class="textlink" href="@/projekte/">Alle Projekte</a></div>%s</div></section>'
+            % projekte_vorschau(von))
 
 # ------------------------------------------------------------------ Wandaufbau (Signature 2)
 WAND_SCHRITTE = [
@@ -268,7 +293,7 @@ def wandaufbau(von, titel="Wie eine Trockenbauwand entsteht", ebene="h2"):
         % (i, "true" if i == 4 else "false", i, esc(t), esc(x)) for i, (t, x) in enumerate(WAND_SCHRITTE, start=1))
     return ('<section class="wandaufbau" id="wandaufbau" data-wandaufbau data-schritt="4" aria-labelledby="wandaufbau-titel" data-modul="@/assets/js/wandaufbau.js">'
             '<div class="rahmen wandaufbau-innen">'
-            '<div class="kopfzeile"><div><p class="label">Wandaufbau</p><{e} id="wandaufbau-titel" data-zeilen>{titel}</{e}>'
+            '<div class="kopfzeile"><div><{e} id="wandaufbau-titel" data-zeilen>{titel}</{e}>'
             '<p class="einleitung">Vier Schritte vom Profil zur fertigen Fläche – an einem vereinfachten Beispiel. '
             'Wählen Sie einen Schritt oder scrollen Sie weiter.</p></div></div>'
             '<div class="wandaufbau-raster">'
@@ -316,28 +341,28 @@ FAELLE = [
 
 def faelle(von):
     return '<ul class="faelle">%s</ul>' % "".join(
-        '<li class="fall" data-zeigen>%s<h3>%s</h3><p>%s</p><a href="%s">Das ist mein Fall <span class="pfeil" aria-hidden="true">→</span>'
+        '<li class="fall" data-zeigen>%s<h3>%s</h3><p>%s</p><a href="%s">Das ist mein Fall'
         '<span class="nur-screenreader">: %s anfragen</span></a></li>'
         % (zg.ikon(ik), esc(t), esc(x), kontakt_link("reparatur", anl), esc(t)) for ik, t, x, anl in FAELLE)
 
 # ------------------------------------------------------------------ Leistungskarten
 def leistungskarten(von, ebene="h3"):
     karten = [
-        ("leistungen/trockenbau/", "01", "Trockenbau & Innenausbau", "Trennwände, Vorsatzschalen, Decken und Anpassungen im Bestand.",
+        ("leistungen/trockenbau/", "Trockenbau & Innenausbau", "Trennwände, Vorsatzschalen, Decken und Anpassungen im Bestand.",
          symbolbild_html(von, "symbol/trockenbau-beplankung.webp", "Gipsplatten werden mit dem Akkuschrauber auf das Ständerwerk einer Trockenbauwand geschraubt.",
                          groessen="(min-width: 760px) 33vw, 100vw", fokus="rechts"), False),
-        ("leistungen/reparatur-und-instandhaltung/", "02", "Reparatur & Instandhaltung", "Die Tür, die klemmt. Das Loch in der Wand. Die Fuge im Bad. Auch einzeln.",
+        ("leistungen/reparatur-und-instandhaltung/", "Reparatur & Instandhaltung", "Die Tür, die klemmt. Das Loch in der Wand. Die Fuge im Bad. Auch einzeln.",
          symbolbild_html(von, "symbol/wand-ausbessern-spachteln.webp", "Ein Loch in der Innenwand wird mit Spachtel und Spachtelmasse ausgebessert.",
                          groessen="(min-width: 760px) 33vw, 100vw", ki=True, fokus="rechts"), False),
-        ("leistungen/hausmeisterservice/", "03", "Hausmeisterservice", "Regelmäßige Rundgänge, kleine Arbeiten sofort, Mieterwechsel vorbereitet.",
+        ("leistungen/hausmeisterservice/", "Hausmeisterservice", "Regelmäßige Rundgänge, kleine Arbeiten sofort, Mieterwechsel vorbereitet.",
          symbolbild_html(von, "symbol/treppenhaus-mehrfamilienhaus.webp", "Helles, gepflegtes Treppenhaus eines Mehrfamilienhauses mit Steintreppe und Geländer.",
                          groessen="(min-width: 760px) 33vw, 100vw", ki=True, fokus="rechts"), False),
     ]
     return '<ul class="leistungskarten">%s</ul>' % "".join(
-        '<li class="leistungskarte" data-zeigen><div class="leistungskarte-bild%s"><span class="leistungskarte-nr" aria-hidden="true">%s</span>%s<span class="karte-licht" aria-hidden="true"></span></div>'
-        '<%s><a href="@/%s">%s</a></%s><p>%s</p><span class="mehr" aria-hidden="true">Mehr erfahren <span class="pfeil">→</span></span></li>'
-        % (" leistungskarte-bild--zeichnung" if zeichnung else "", nr, bild, ebene, ziel, esc(titel), ebene, esc(text))
-        for ziel, nr, titel, text, bild, zeichnung in karten)
+        '<li class="leistungskarte" data-zeigen><div class="leistungskarte-bild%s">%s<span class="karte-licht" aria-hidden="true"></span></div>'
+        '<%s><a href="@/%s">%s</a></%s><p>%s</p><span class="mehr" aria-hidden="true">Mehr erfahren</span></li>'
+        % (" leistungskarte-bild--zeichnung" if zeichnung else "", bild, ebene, ziel, esc(titel), ebene, esc(text))
+        for ziel, titel, text, bild, zeichnung in karten)
 
 # ------------------------------------------------------------------ Projekte
 def projektkarte(p, von, ueberschrift="h3", laden="lazy"):
@@ -361,11 +386,11 @@ BERICHT_SCHEMA = [("Ausgangssituation", "Wie es vorher war"), ("Aufgabenstellung
 
 def leerzustand(von, ebene="h3"):
     schema = "".join("<li><div><strong>%s</strong><span>%s</span></div></li>" % (esc(a), esc(b)) for a, b in BERICHT_SCHEMA)
-    return ('<div class="leerzustand" data-zeigen><div><p class="label">Projektberichte</p>'
+    return ('<div class="leerzustand" data-zeigen><div>'
             '<{e}>Die ersten Projektberichte entstehen gerade.</{e}>'
             '<p>Wir zeigen hier nur Arbeiten, die wir selbst fotografiert haben und deren Veröffentlichung die Auftraggeber freigegeben haben – '
             'ohne Adressen, ohne private Details. Bis die ersten Berichte stehen, erzählen wir Ihnen gern am Telefon, woran wir zuletzt gearbeitet haben.</p>'
-            '<p class="leerzustand-aktion"><a class="textlink" href="@/leistungen/">Leistungen ansehen <span class="pfeil" aria-hidden="true">→</span></a></p></div>'
+            '<p class="leerzustand-aktion"><a class="textlink" href="@/leistungen/">Leistungen ansehen</a></p></div>'
             '<div><p class="label">So ist jeder Bericht aufgebaut</p><ol class="bericht-schema">%s</ol></div></div>'
             ).format(e=ebene) % schema
 
@@ -430,19 +455,21 @@ def ablauf_html():
     return ('<ol class="schritte" data-schritte>%s</ol>'
             % "".join('<li data-zeigen><h3>%s</h3><p>%s</p></li>' % (esc(t), esc(x)) for t, x in ABLAUF))
 
+def kontaktliste():
+    return ('<ul class="kontaktliste"><li><a href="tel:{{TELEFON_LINK}}">{{TELEFON}}</a></li><li><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></li>'
+            '<li><a href="@/kontakt/#anfrage">Mit Fotos anfragen</a></li></ul>')
+
 def abschluss_html(titel="Was steht bei Ihnen an?", text="Erzählen Sie uns von Ihrem Vorhaben – auch wenn es nur eine kleine Arbeit ist.",
-                   knopf="Unverbindlich anfragen", leistung="", variante="hell", schnellwahl="nein", label="Kontakt"):
+                   knopf="Unverbindlich anfragen", leistung="", schnellwahl="nein"):
     wahl = ""
     if schnellwahl == "ja":
         wahl = '<ul class="schnellwahl" aria-label="Direkt zur passenden Anfrage">%s</ul>' % "".join(
-            '<li><a href="%s">%s <span class="pfeil" aria-hidden="true">→</span></a></li>' % (kontakt_link(k), esc(t))
+            '<li><a href="%s">%s</a></li>' % (kontakt_link(k), esc(t))
             for k, t in [("trockenbau", "Trockenbau"), ("reparatur", "Reparatur"), ("hausmeister", "Hausmeisterservice"), ("mehrere", "Noch unklar")])
-    return ('<section class="abschluss%s" aria-labelledby="abschluss-titel"><div class="rahmen">'
-            '<p class="label">%s</p><h2 id="abschluss-titel" data-zeilen>%s</h2><p class="einleitung">%s</p>%s'
-            '<div class="knopf-reihe"><a class="knopf %s" href="%s">%s <span class="pfeil" aria-hidden="true">→</span></a></div>'
-            '<p class="abschluss-kontakt"><a href="tel:{{TELEFON_LINK}}">{{TELEFON}}</a><a href="mailto:{{EMAIL}}">{{EMAIL}}</a></p>'
-            '</div></section>' % (" abschluss--dunkel" if variante == "dunkel" else "", esc(label), esc(titel), esc(text), wahl,
-                                  "knopf--hell" if variante == "dunkel" else "knopf--primaer", kontakt_link(leistung or None), esc(knopf)))
+    return ('<section class="abschnitt gelb abschluss" aria-labelledby="abschluss-titel"><div class="rahmen anfrageband">'
+            '<div><h2 id="abschluss-titel" data-zeilen>%s</h2><p class="einleitung">%s</p>%s'
+            '<div class="knopf-reihe"><a class="knopf knopf--primaer" href="%s">%s</a></div></div>%s'
+            '</div></section>' % (esc(titel), esc(text), wahl, kontakt_link(leistung or None), esc(knopf), kontaktliste()))
 
 # ------------------------------------------------------------------ Fotos und Fotobriefings
 def foto(von, id, motiv, format="Querformat 3:2", licht="Tageslicht", ersatz="signet", alt=""):
@@ -543,8 +570,36 @@ def kontaktformular():
   </div>
   <input type="hidden" name="ausfuellzeit" value="">
   <p class="datenschutz-hinweis">Wir verwenden Ihre Angaben und Fotos ausschließlich, um Ihre Anfrage zu beantworten. Details, Speicherdauer und Ihre Rechte stehen in der <a href="@/datenschutz/#anfragen">Datenschutzerklärung</a>.</p>
-  <div><button class="knopf knopf--primaer" type="submit"><span class="laedt" aria-hidden="true"></span><span class="text">Anfrage senden</span> <span class="pfeil" aria-hidden="true">→</span></button></div>
+  <div><button class="knopf knopf--primaer" type="submit"><span class="laedt" aria-hidden="true"></span><span class="text">Anfrage senden</span></button></div>
 </form>''' % (opt, qopt))
+
+def kurzformular():
+    """Kurzform der Anfrage auf der Startseite: dieselben Feldnamen, Prüfungen und dasselbe Ziel wie das große Formular
+    (site.js, api/anfrage.php). Fotos, Rückrufwunsch und Zeitraum gibt es auf der Kontaktseite."""
+    kurz = {"trockenbau": "Trockenbau", "reparatur": "Reparatur", "hausmeister": "Hausmeisterservice", "mehrere": "Noch unklar"}
+    chips = "".join('<input type="radio" name="leistung" id="f-leistung-%s" value="%s" data-schluessel="%s"%s><label for="f-leistung-%s">%s</label>'
+                    % (k, esc(t), k, " checked" if k == "mehrere" else "", k, esc(kurz[k])) for k, t in LEISTUNGEN)
+    def feld(name, beschriftung, typ, auto, laenge, zusatz="", optional=False):
+        return ('<div class="feld"><label for="f-%s">%s%s</label><input id="f-%s" name="%s" type="%s" autocomplete="%s" maxlength="%d"%s '
+                'aria-describedby="f-%s-fehler"><p class="fehlertext" id="f-%s-fehler" data-fehler-fuer="%s"></p></div>'
+                % (name, beschriftung, '<span class="optional">optional</span>' if optional else "", name, name, typ, auto, laenge, zusatz, name, name, name))
+    return ('<form class="formular formular--kurz" action="@/api/anfrage.php" method="post" enctype="multipart/form-data" data-anfrage novalidate '
+            'aria-labelledby="anfrage-titel"><div class="formular-status" role="alert" tabindex="-1"></div>'
+            '<fieldset class="chips"><legend>Worum geht es?</legend><div>%s</div><p class="fehlertext" id="f-leistung-fehler" data-fehler-fuer="leistung"></p></fieldset>'
+            '<div class="feld"><label for="f-nachricht">Ihr Vorhaben</label><textarea id="f-nachricht" name="nachricht" required minlength="10" maxlength="4000" '
+            'placeholder="Was soll gemacht werden, wo, ungefähr in welchem Umfang?" aria-describedby="f-nachricht-fehler"></textarea>'
+            '<p class="fehlertext" id="f-nachricht-fehler" data-fehler-fuer="nachricht"></p></div>'
+            '<div class="formular-reihe formular-reihe--zwei">%s%s</div>'
+            '<fieldset class="feldgruppe"><legend class="nur-screenreader">E-Mail oder Telefon, mindestens eine Angabe</legend>'
+            '<div class="formular-reihe formular-reihe--zwei">%s%s</div></fieldset>'
+            '<div class="honig" aria-hidden="true"><label for="f-webseite">Bitte dieses Feld leer lassen</label>'
+            '<input id="f-webseite" name="webseite" type="text" tabindex="-1" autocomplete="off"></div>'
+            '<input type="hidden" name="ausfuellzeit" value="">'
+            '<p class="datenschutz-hinweis">E-Mail oder Telefon genügt. Wir verwenden Ihre Angaben ausschließlich, um Ihre Anfrage zu beantworten. '
+            'Details stehen in der <a href="@/datenschutz/#anfragen">Datenschutzerklärung</a>.</p>'
+            '<div><button class="knopf knopf--primaer" type="submit"><span class="laedt" aria-hidden="true"></span><span class="text">Anfrage senden</span></button></div></form>'
+            % (chips, feld("name", "Name", "text", "name", 100, " required"), feld("ort", "PLZ oder Ort", "text", "postal-code", 100, optional=True),
+               feld("email", "E-Mail", "email", "email", 254, ' inputmode="email"'), feld("telefon", "Telefon", "tel", "tel", 40, ' inputmode="tel"')))
 
 def kontaktwege():
     return ('<ul class="kontaktwege">'
@@ -613,7 +668,7 @@ def einsatz_orte_html():
         punkte = "".join(eintrag(o["name"], ort_name(o), o.get("plz", []), plz_fest(o), k["name"]) for o in k["orte"])
         kreislink = ""
         if k["id"] != "rand":
-            kreislink = ('<a class="textlink kreis-link" href="%s">Projekt im %s anfragen <span class="pfeil" aria-hidden="true">→</span></a>'
+            kreislink = ('<a class="textlink kreis-link" href="%s">Projekt im %s anfragen</a>'
                          % (anfrage_link(kreis=k["name"]), esc(k["name"])))
         bloecke.append('<div class="ortsgruppe" id="kreis-%s"><h3>%s</h3><ul class="ortsliste">%s</ul>%s</div>'
                        % (k["id"], esc(k["name"]), punkte, kreislink))
@@ -625,7 +680,7 @@ def ort_suche_html():
             '<input id="ort-suche-eingabe" type="search" autocomplete="off" spellcheck="false" placeholder="z. B. Kornwestheim" '
             'aria-describedby="ort-suche-stand"><p class="ort-suche-stand" id="ort-suche-stand" aria-live="polite"></p>'
             '<p class="ort-suche-leer" hidden>Kein Ort gefunden. Gehört Ihr Ort trotzdem dazu? '
-            '<a class="textlink" href="%s" data-ort-suche-anfrage>Fragen Sie einfach an <span class="pfeil" aria-hidden="true">→</span></a></p></div>'
+            '<a class="textlink" href="%s" data-ort-suche-anfrage>Fragen Sie einfach an</a></p></div>'
             % anfrage_link())
 
 def einsatz_karte_html():
@@ -672,9 +727,9 @@ EINSATZ_KURZ = ["Esslingen", "Ludwigsburg", "Böblingen", "Sindelfingen", "Leonb
 
 def einsatz_band_html(titel, text):
     return ('<section class="abschnitt abschnitt--linie einsatz-band" aria-labelledby="einsatz-titel"><div class="rahmen raster">'
-            '<div class="sp-kopf"><p class="label">Einsatzgebiet</p><h2 id="einsatz-titel">%s</h2></div>'
+            '<div class="sp-kopf"><h2 id="einsatz-titel">%s</h2></div>'
             '<div class="sp-inhalt"><p class="einleitung">%s</p><ul class="ortsliste ortsliste--kurz" aria-label="Größere Orte im Einsatzgebiet">%s</ul>'
-            '<a class="textlink" href="@/einsatzgebiet/">Alle Orte im Einsatzgebiet <span class="pfeil" aria-hidden="true">→</span></a></div>'
+            '<a class="textlink" href="@/einsatzgebiet/">Alle Orte im Einsatzgebiet</a></div>'
             '</div></section>' % (esc(titel), esc(text), "".join("<li>%s</li>" % o for o in ["Stuttgart"] + EINSATZ_KURZ)))
 
 def dienst_jsonld(meta):
@@ -701,11 +756,11 @@ NETZ_SCHRITTE = [
     ("Wer Ihr Vertragspartner ist", "Vor Beginn steht im Angebot, wer welche Arbeiten ausführt und wer Ihr Vertragspartner ist. Sie behalten einen Ansprechpartner."),
 ]
 
-def netzwerk_geschichte(titel="Vom Vorhaben zum abgestimmten Netzwerk", label="So arbeiten wir"):
+def netzwerk_geschichte(titel="Vom Vorhaben zum abgestimmten Netzwerk"):
     schritte = "".join('<li class="netzstory-schritt"><span class="nr">%02d</span><h3>%s</h3><p>%s</p></li>' % (i, esc(t), esc(x))
                        for i, (t, x) in enumerate(NETZ_SCHRITTE, 1))
     return ('<section class="netzstory dunkel" aria-labelledby="netzstory-titel" data-netzstory><div class="rahmen">'
-            '<div class="kopfzeile"><div><p class="label label--hell">%s</p><h2 id="netzstory-titel" data-zeilen>%s</h2></div></div>'
+            '<div class="kopfzeile"><div><h2 id="netzstory-titel" data-zeilen>%s</h2></div></div>'
             '<div class="netzstory-raster">'
             '<figure class="netzstory-buehne netzwerk-diagramm">%s%s'
             '<p class="netzstory-legende"><span class="durchgezogen">Eigene Leistung – Ihr Vertragspartner ist Gashini</span>'
@@ -714,11 +769,17 @@ def netzwerk_geschichte(titel="Vom Vorhaben zum abgestimmten Netzwerk", label="S
             '</div>'
             '<p class="netzstory-hinweis">Schema. Gestrichelt: Beispiele für Gewerke, die bei einem Vorhaben dazukommen können. Welche davon wir '
             'koordinieren, klären wir im Einzelfall – eine feste Partnerliste ist damit nicht gemeint.</p>'
-            '</div></section>' % (esc(label), esc(titel), zg.netzwerk("breit"), zg.netzwerk("schmal"), schritte))
+            '</div></section>' % (esc(titel), zg.netzwerk("breit"), zg.netzwerk("schmal"), schritte))
 
 BAUSTEINE = {
     "netzwerk-geschichte": lambda von, a: netzwerk_geschichte(**a),
-    "visual-schnitt": lambda von, a: visual_schnitt(von),
+    "loch": lambda von, a: loch_html(von, a["datei"], a["alt"]),
+    "anliegen": lambda von, a: anliegen_html(von),
+    "leistungsband": lambda von, a: leistungsband_html(),
+    "projekte-start": lambda von, a: projekte_start(von),
+    "einsatzkreis": lambda von, a: zg.einsatzkreis(EINSATZ),
+    "kontaktliste": lambda von, a: kontaktliste(),
+    "kurzformular": lambda von, a: kurzformular(),
     "wandaufbau": lambda von, a: wandaufbau(von, **a),
     "explosion": lambda von, a: tafel(zg.explosion("ex2"), [t for t, _ in WAND_SCHRITTE], "Explosionsdarstellung, schematisch. Beispielaufbau."),
     "anwendungen": lambda von, a: anwendungen(von),
@@ -785,7 +846,7 @@ def kopfbereich(aktiv, pfad=""):
         return '<a href="@/%s"%s>%s</a>' % (ziel, strom, text)
     unter = "".join('<li><a href="@/%s"%s><strong>%s</strong><span>%s</span></a></li>'
                     % (z, ' aria-current="page"' if z == pfad else "", t, b) for z, t, b in UNTERMENUE)
-    unter += '<li class="alle"><a href="@/leistungen/">Alle Leistungen im Überblick →</a></li>'
+    unter += '<li class="alle"><a href="@/leistungen/">Alle Leistungen im Überblick</a></li>'
     punkte = ('<li class="hat-unter">%s'
               '<button class="unter-knopf" type="button" aria-expanded="false" aria-controls="untermenue-leistungen">'
               '<span class="nur-screenreader">Untermenü Leistungen</span>'
@@ -802,14 +863,14 @@ def kopfbereich(aktiv, pfad=""):
     <nav class="hauptnav" id="hauptnav" aria-label="Hauptnavigation">
       <ul>%s</ul>
       <div class="hauptnav-fuss">
-        <a class="knopf knopf--primaer" href="@/kontakt/#anfrage">Anfrage stellen <span class="pfeil" aria-hidden="true">→</span></a>
+        <a class="knopf knopf--primaer" href="@/kontakt/#anfrage">Anfrage stellen</a>
         <a class="knopf knopf--sekundaer" href="tel:{{TELEFON_LINK}}">{{TELEFON}}</a>
         <p class="einsatz"><a href="@/einsatzgebiet/">Einsatzgebiet: {{EINSATZGEBIET}}</a></p>
       </div>
     </nav>
     <div class="kopf-aktion">
       <a class="kopf-telefon" href="tel:{{TELEFON_LINK}}">{{TELEFON}}</a>
-      <a class="knopf knopf--primaer" href="@/kontakt/#anfrage">Anfrage stellen</a>
+      <a class="knopf knopf--primaer" href="@/kontakt/#anfrage">Anfragen</a>
     </div>
   </div>
 </header>''' % punkte
@@ -894,8 +955,6 @@ TIEFE = ('<div class="tiefe" aria-hidden="true" data-tiefe>'
          '<svg class="tiefe-linien" data-tiefe-ebene="0.35" viewBox="0 0 600 400" preserveAspectRatio="none" focusable="false">'
          '<path d="M40 0V400M140 0V400M240 0V400M340 0V400M440 0V400M540 0V400M0 318H600"/>'
          '<path class="tiefe-schraeg" d="M-20 400L620 40"/></svg>'
-         '<svg class="tiefe-linien tiefe-linien--band" data-tiefe-ebene="0.8" viewBox="0 0 600 400" preserveAspectRatio="none" focusable="false">'
-         '<path d="M340 118V170"/></svg>'
          '</div>')
 
 def tiefe_einsetzen(inhalt, meta):
@@ -936,7 +995,9 @@ def seite_rendern(meta, inhalt, quelle):
         zusatz_kopf += "<!--@jsonld-firma-->"
     if meta.get("dienst"):
         zusatz_kopf += dienst_jsonld(meta)
-    vorladen = vorlade_html(meta["vorladen"] + ".webp", "(min-width: 1000px) 46vw, 100vw") if meta.get("vorladen") else ""
+    vorladen = vorlade_html(meta["vorladen"] + ".webp", "(min-width: 1000px) 50vw, 100vw") if meta.get("vorladen") else ""
+    if meta.get("vorladen_datei"):   # Bild in einer Zeichnung (Bühne): genau eine Datei, kein srcset möglich
+        vorladen = '<link rel="preload" as="image" type="image/webp" href="@/assets/bilder/%s" fetchpriority="high">\n' % meta["vorladen_datei"]
     kanonisch = "" if pfad == "404.html" else '<link rel="canonical" href="https://{{DOMAIN}}/%s">\n' % pfad
     robots = "" if indexieren else '<meta name="robots" content="noindex, follow">\n'
     leiste = not pfad.startswith("kontakt/")
@@ -954,7 +1015,7 @@ def seite_rendern(meta, inhalt, quelle):
 <meta property="og:title" content="%s">
 <meta property="og:description" content="%s">
 <meta property="og:url" content="https://{{DOMAIN}}/%s">
-<meta name="theme-color" content="#F4F2ED">
+<meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="@/favicon.ico" sizes="48x48">
 <link rel="icon" href="@/assets/icon/icon-g.svg" type="image/svg+xml">
 <link rel="icon" href="@/assets/icon/icon-g-32.png" type="image/png" sizes="32x32">
@@ -1014,9 +1075,9 @@ def projektseite(p):
                ("Region", p.get("region") or "—"),
                ("Ausgeführt durch", AUSFUEHRUNG.get(p.get("ausfuehrung"), "—")),
                ("Zeitraum", p.get("datum") or "—")]
-    teile = ['<header class="seitenkopf"><div class="rahmen">[[brotkrumen]]<p class="label">%s</p><h1 data-zeilen>%s</h1>'
+    teile = ['<header class="seitenkopf"><div class="rahmen">[[brotkrumen]]<h1 data-zeilen>%s</h1>'
              '<p class="einleitung">%s</p>%s</div></header>'
-             % (esc(KATEGORIEN.get(p["kategorie"], "")), esc(p["titel"]), esc(p["kurztext"]), hinweis)]
+             % (esc(p["titel"]), esc(p["kurztext"]), hinweis)]
     teile.append('<section class="abschnitt abschnitt--eng" aria-label="Titelbild"><div class="rahmen"><figure class="projekt-titelbild" data-enthuellen>%s<figcaption>%s</figcaption></figure></div></section>'
                  % (bild_html(pfad, titelbild["datei"], titelbild["alt"], laden="eager", groessen="100vw"), esc(titelbild.get("unterschrift", ""))))
     bericht = []

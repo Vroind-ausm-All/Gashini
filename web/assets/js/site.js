@@ -171,7 +171,6 @@
   var auswahl = document.querySelector('[data-ort-auswahl]');
   var kreisFilter = document.querySelector('[data-kreis-filter]');
   var element = function (tag, klasse, text) { var el = document.createElement(tag); if (klasse) el.className = klasse; if (text) el.textContent = text; return el; };
-  var pfeil = function (a) { var s = element('span', 'pfeil', '→'); s.setAttribute('aria-hidden', 'true'); a.appendChild(document.createTextNode(' ')); a.appendChild(s); return a; };
   var kontaktLink = function (werte) {
     var ziel = new URL((auswahl && auswahl.getAttribute('data-kontakt')) || '../kontakt/#anfrage', window.location.href);
     Object.keys(werte).forEach(function (k) { if (werte[k]) ziel.searchParams.set(k, werte[k]); });
@@ -230,7 +229,7 @@
       kreisKnoepfe('');
       var istStadt = punkt.classList.contains('ek-mitte');
       auswahlKopf(istStadt ? 'Alle Stadtbezirke' : [kreis ? kreis.name : '', km > 0 ? 'etwa ' + km + ' km ab Stuttgart-Mitte' : ''].filter(Boolean).join(' · '), name);
-      var link = pfeil(element('a', 'knopf knopf--primaer auswahl-anfrage', 'Projekt in ' + name + ' anfragen'));
+      var link = element('a', 'knopf knopf--primaer auswahl-anfrage', 'Projekt in ' + name + ' anfragen');
       var gewaehltePlz = plzListe.length === 1 && geprueft ? plzListe[0] : '';
       var setzeLink = function () { link.href = kontaktLink({ ort: name, plz: gewaehltePlz }); };
       if (!istStadt && plzListe.length && !(plzListe.length === 1 && geprueft)) {
@@ -245,7 +244,7 @@
           b.addEventListener('click', function () {
             gewaehltePlz = gewaehltePlz === z ? '' : z;
             gruppe.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.textContent === gewaehltePlz)); });
-            link.textContent = 'Projekt in ' + (gewaehltePlz ? gewaehltePlz + ' ' : '') + name + ' anfragen'; pfeil(link);
+            link.textContent = 'Projekt in ' + (gewaehltePlz ? gewaehltePlz + ' ' : '') + name + ' anfragen';
             setzeLink();
           });
           gruppe.appendChild(b);
@@ -287,7 +286,7 @@
       });
       auswahl.appendChild(liste);
       if (kreis.kreis) {
-        var a = pfeil(element('a', 'knopf knopf--sekundaer auswahl-anfrage', 'Projekt im ' + kreis.name + ' anfragen'));
+        var a = element('a', 'knopf knopf--sekundaer auswahl-anfrage', 'Projekt im ' + kreis.name + ' anfragen');
         a.href = kontaktLink({ kreis: kreis.name });
         auswahl.appendChild(a);
       }
@@ -372,7 +371,7 @@
     var eingabe = pruefer.querySelector('input');
     var ergebnis = pruefer.querySelector('[data-plz-ergebnis]');
     pruefer.noValidate = true; // eigene, verständlichere Meldung statt der Browser-Blase
-    var knopfLink = function (href, text) { var a = pfeil(element('a', 'knopf knopf--primaer', text)); a.href = href; return a; };
+    var knopfLink = function (href, text) { var a = element('a', 'knopf knopf--primaer', text); a.href = href; return a; };
     pruefer.addEventListener('submit', function (e) {
       e.preventDefault();
       var plz = eingabe.value.replace(/\D/g, '');
@@ -398,6 +397,22 @@
     });
   }
 
+  /* ---------- Startseite: „Was ist bei Ihnen zu tun?“ ----------
+     Immer genau ein Fall offen: name="anliegen" regelt das im Browser, ältere Browser schließen hier. Ab 821 px steht der
+     offene Fall neben der Liste – ein Klick auf ihn schließt ihn dort nicht, sonst bliebe die Fläche leer. */
+  var anliegenListe = document.querySelector('[data-anliegen-liste]');
+  if (anliegenListe) {
+    var faelle = Array.prototype.slice.call(anliegenListe.querySelectorAll('details'));
+    var nebeneinander = window.matchMedia('(min-width: 821px)');
+    faelle.forEach(function (d) {
+      d.querySelector('summary').addEventListener('click', function (e) { if (d.open && nebeneinander.matches) e.preventDefault(); });
+      d.addEventListener('toggle', function () { if (d.open) faelle.forEach(function (x) { if (x !== d && x.open) x.open = false; }); });
+    });
+    nebeneinander.addEventListener('change', function () {
+      if (nebeneinander.matches && !faelle.some(function (d) { return d.open; })) faelle[0].open = true;
+    });
+  }
+
   /* ---------- Anfrageformular ---------- */
   var form = document.querySelector('form[data-anfrage]');
   if (form) anfrageformular(form);
@@ -411,17 +426,21 @@
     var MAX_FOTOS = 3, MAX_BYTES = 12 * 1024 * 1024, TYPEN = ['image/jpeg', 'image/png', 'image/webp'];
 
     function feld(name) { return form.elements[name]; }
+    // Element zum Fokussieren und Markieren – bei der Auswahl per Knopf (Kurzformular) der erste Eintrag
+    function knoten(name) { var f = feld(name); return f && !f.tagName && f.length ? f[0] : f; }
+    function leistungWaehlen(schluessel) {
+      var k = String(schluessel || '').replace(/[^a-z-]/g, '');
+      var option = k && form.querySelector('#f-leistung option[data-schluessel="' + k + '"], input[name="leistung"][data-schluessel="' + k + '"]');
+      if (!option) return;
+      if (option.tagName === 'OPTION') option.selected = true; else option.checked = true;
+    }
     var fotos = form.querySelector('input[type="file"]');
     var rueckruf = feld('rueckruf');
     var rueckrufZeit = form.querySelector('[data-rueckruf-zeit]');
 
     // Vorauswahl aus der Adresse: ?leistung=reparatur&anliegen=Tür+schleift
     var parameter = new URLSearchParams(window.location.search);
-    var schluessel = parameter.get('leistung');
-    if (schluessel) {
-      var option = form.querySelector('#f-leistung option[data-schluessel="' + schluessel.replace(/[^a-z-]/g, '') + '"]');
-      if (option) option.selected = true;
-    }
+    leistungWaehlen(parameter.get('leistung'));
     var anliegen = (parameter.get('anliegen') || '').replace(/[^\wäöüÄÖÜß .,\-]/g, '').slice(0, 80);
     if (anliegen && !feld('nachricht').value) feld('nachricht').value = anliegen + ': ';
     // Seite „Einsatzgebiet“: ?ort=Kornwestheim&plz=70806 bzw. ?kreis=Landkreis%20Ludwigsburg füllen „PLZ oder Ort“.
@@ -442,6 +461,23 @@
       var ortHinweis = form.querySelector('#f-ort-hinweis');
       if (ortHinweis) ortHinweis.hidden = false;
     }
+
+    // Startseite: „Dafür anfragen“ übernimmt den Fall in das Formular derselben Seite, statt zur Kontaktseite zu wechseln.
+    // Eigener Text wird nie überschrieben – nur ein leeres Feld oder ein zuvor übernommener Satz.
+    var uebernommen = '';
+    document.querySelectorAll('a[data-uebernehmen]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        leistungWaehlen(a.getAttribute('data-uebernehmen'));
+        var text = feld('nachricht');
+        if (!text.value.trim() || text.value === uebernommen) { uebernommen = a.getAttribute('data-anliegen') + '. '; text.value = uebernommen; }
+        var ziel = document.getElementById('anfrage') || form;
+        ziel.scrollIntoView({ block: 'start' });
+        text.focus({ preventScroll: true });
+        text.setSelectionRange(text.value.length, text.value.length);
+      });
+    });
 
     // Rückruf: Zeitfenster nur zeigen, wenn gewünscht
     function rueckrufAnzeigen() { if (rueckrufZeit) rueckrufZeit.hidden = !rueckruf.checked; }
@@ -488,11 +524,17 @@
         return '';
       }
     };
-    var FELDER = ['name', 'email', 'telefon', 'rueckruf', 'leistung', 'nachricht', 'fotos', 'ort', 'zeitraum'];
+    // Reihenfolge wie im Formular: Der Fokus springt auf den obersten Fehler
+    var FELDER = ['name', 'email', 'telefon', 'rueckruf', 'leistung', 'nachricht', 'fotos', 'ort', 'zeitraum']
+      .filter(function (n) { return n === 'fotos' ? fotos : knoten(n); })
+      .sort(function (a, b) {
+        var x = a === 'fotos' ? fotos : knoten(a), y = b === 'fotos' ? fotos : knoten(b);
+        return x.compareDocumentPosition(y) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+      });
 
     function fehlerElement(name) { return form.querySelector('[data-fehler-fuer="' + name + '"]'); }
     function setzeFehler(name, text) {
-      var el = name === 'fotos' ? fotos : feld(name), ziel = fehlerElement(name);
+      var el = name === 'fotos' ? fotos : knoten(name), ziel = fehlerElement(name);
       if (!el || !ziel) return;
       ziel.textContent = text || '';
       if (text) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
@@ -523,12 +565,12 @@
       status.textContent = meldung || (namen.length === 1
         ? 'Ein Feld muss noch korrigiert werden.'
         : namen.length + ' Felder müssen noch korrigiert werden.');
-      var erstes = namen[0] === 'fotos' ? fotos : feld(namen[0]);
+      var erstes = namen[0] === 'fotos' ? fotos : knoten(namen[0]);
       if (erstes) erstes.focus();
     }
 
     ['name', 'email', 'telefon', 'leistung', 'nachricht'].forEach(function (n) {
-      var el = feld(n); if (!el) return;
+      var el = feld(n); if (!el || !el.tagName) return;
       el.addEventListener('blur', function () {
         if (el.getAttribute('aria-invalid') === 'true' || el.value) setzeFehler(n, regeln[n](el.value.trim()));
       });
@@ -561,7 +603,8 @@
         .then(function (antwort) {
           if (antwort.ok && antwort.weiter) {
             status.textContent = 'Anfrage angenommen. Sie werden weitergeleitet …';
-            window.location.assign(antwort.weiter);
+            // relativ zur Annahmestelle, damit es von jeder Seite aus stimmt
+            window.location.assign(new URL(antwort.weiter, form.action).href);
             return;
           }
           sperre(false);
